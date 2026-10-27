@@ -71,9 +71,13 @@ function parentDomain(hostname: string): string | null {
   // sets its own cookies the same way, which is how a sign-in here reaches the
   // dashboard there. A bare domain or a localhost dev origin gets a host-only
   // cookie rather than a malformed one.
-  const parts = hostname.split('.');
-  if (parts.length < 3) return null;
-  return `.${parts.slice(-2).join('.')}`;
+  //
+  // Only Tirbeo's own parents qualify. Guessing "the last two labels" would
+  // scope the cookie to `.vercel.app` on a preview deployment, which both hands
+  // our device id to every other app on that host suffix and lets one be
+  // planted back to us — a planted id makes an unknown machine look recognised.
+  const match = hostname.match(/(?:^|\.)(tirbeo\.(?:com|app))$/i);
+  return match ? `.${match[1].toLowerCase()}` : null;
 }
 
 /** Mirrors the id into a cookie. Called once at boot, not per request. */

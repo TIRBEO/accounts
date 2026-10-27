@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { formatBackupCode } from '../../../lib/validations';
 import { Field, FormNotice, OtpBoxes, PrimaryButton, Segmented } from '../../ui/ig-ui';
 
 interface Login2FAProps {
@@ -26,6 +27,7 @@ export const Login2FA: React.FC<Login2FAProps> = ({
 }) => {
   const showCodeError = touched.twoFactorCode && errors.twoFactorCode;
   const showBackupError = touched.backupCode && errors.backupCode;
+  const backupReady = backupCode.replace(/-/g, '').length === 16;
 
   return (
     <form onSubmit={onSubmit}>
@@ -33,7 +35,7 @@ export const Login2FA: React.FC<Login2FAProps> = ({
         <h2 className="tb-heading">Two-factor authentication</h2>
         <p className="tb-sub mt-1.5">
           {loginWithBackup
-            ? 'Enter one of your 8-character backup codes.'
+            ? 'Enter one of the backup codes you saved when two-step was set up.'
             : 'Enter the 6-digit code from your authenticator app.'}
         </p>
       </div>
@@ -70,14 +72,22 @@ export const Login2FA: React.FC<Login2FAProps> = ({
         {loginWithBackup && (
           <Field
             label="Backup code"
-            placeholder="Backup code" aria-label="Backup code"
+            placeholder="a9cc-b08c-9939-bdaa" aria-label="Backup code"
             type="text"
+            inputMode="text"
+            autoComplete="one-time-code"
+            spellCheck={false}
+            /* The dashes are drawn here, not typed: a code arrives on paper or in
+               a downloaded file with its groups, and a field that only took
+               alphanumerics cut a 16-character code down to its first group and
+               then reported a valid code as invalid. */
             value={backupCode}
-            onChange={(e) => setBackupCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))}
+            onChange={(e) => setBackupCode(formatBackupCode(e.target.value))}
             onBlur={() => handleBlur('backupCode')}
-            maxLength={8}
+            maxLength={19}
+            className="font-mono tracking-[0.12em]"
             error={showBackupError ? errors.backupCode : undefined}
-            hint="Codes are 8 characters, letters and numbers."
+            hint="16 characters in four groups, dashes optional."
           />
         )}
 
@@ -92,7 +102,7 @@ export const Login2FA: React.FC<Login2FAProps> = ({
           loading={isSubmitting}
           disabled={
             (!loginWithBackup && twoFactorCode.length !== 6) ||
-            (loginWithBackup && !backupCode)
+            (loginWithBackup && !backupReady)
           }
         >
           Verify

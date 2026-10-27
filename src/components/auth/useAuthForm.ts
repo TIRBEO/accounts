@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { checkEmailExists, checkUsernameExists, requestSignupOtp, getRemainingLimits, API_BASE_URL } from '../../lib/api';
 import { trackError, trackEvent, emailDomain } from '../../lib/telemetry';
-import { validateEmail, validateName, validateUsername, validatePassword, validateConfirmPassword, validateVerificationCode, validateTwoFactorCode, validateDob } from '../../lib/validations';
+import { validateEmail, validateName, validateUsername, validatePassword, validateConfirmPassword, validateVerificationCode, validateTwoFactorCode, validateBackupCode, validateDob } from '../../lib/validations';
 import type { FormErrors, SignupStep, LoginStep } from '../../lib/validations';
 import { workFieldMeta } from '../../lib/profile-fields';
 import type { ToastType } from '../../lib/toast';
@@ -621,7 +621,7 @@ export function useAuthForm(onShowToast: (msg: string, type: ToastType) => void)
         error = validateTwoFactorCode(value);
         break;
       case 'backupCode':
-        error = value.trim() ? undefined : 'Backup code is required';
+        error = validateBackupCode(value);
         break;
       case 'loginOtpCode':
         error = validateVerificationCode(value);

@@ -5,6 +5,7 @@ import { Fingerprint, KeyRound, ShieldCheck, X } from 'lucide-react';
 import {
   PrimaryButton,
   SecondaryButton,
+  Field,
   PasswordField,
   OtpBoxes,
   Segmented,
@@ -12,6 +13,7 @@ import {
   FormNotice,
   Spinner,
 } from '../ui/ig-ui';
+import { formatBackupCode } from '../../lib/validations';
 import { getReauthToken, PasskeyError } from '../../lib/passkeys';
 import { sendReauthCode, type ReauthMethod, type ReauthProof } from '../../lib/reauth';
 
@@ -49,6 +51,8 @@ export const ReauthSheet: React.FC<ReauthSheetProps> = ({
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [totp, setTotp] = useState('');
+  const [backup, setBackup] = useState('');
+  const [useBackup, setUseBackup] = useState(false);
   const [emailCode, setEmailCode] = useState('');
   const [sentTo, setSentTo] = useState('');
   const [busy, setBusy] = useState(false);
@@ -81,6 +85,8 @@ export const ReauthSheet: React.FC<ReauthSheetProps> = ({
     setPassword('');
     setShowPassword(false);
     setTotp('');
+    setBackup('');
+    setUseBackup(false);
     setEmailCode('');
     setSentTo('');
     setBusy(false);
@@ -101,6 +107,10 @@ export const ReauthSheet: React.FC<ReauthSheetProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, onClose, closing]);
 
+  /* A backup code is 16 characters in four groups; the dashes are drawn as it
+     is typed, so the count is taken with them stripped. */
+  const backupReady = backup.replace(/-/g, '').length === 16;
+
   const handleSendCode = async () => {
     if (sendingCode) return;
     setSendingCode(true);
@@ -117,7 +127,10 @@ export const ReauthSheet: React.FC<ReauthSheetProps> = ({
 
   const buildProof = async (): Promise<ReauthProof | null> => {
     if (active === 'password') return password ? { password } : null;
-    if (active === 'totp') return totp.length === 6 ? { code: totp } : null;
+    if (active === 'totp') {
+      if (useBackup) return backupReady ? { backupCode: backup.trim() } : null;
+      return totp.length === 6 ? { code: totp } : null;
+    }
     if (active === 'code') return emailCode.length === 6 ? { reauthCode: emailCode } : null;
     if (active === 'passkey') {
       // Runs the WebAuthn ceremony to mint a reauthToken.
@@ -149,6 +162,7 @@ export const ReauthSheet: React.FC<ReauthSheetProps> = ({
       setNotice({ msg: res.error || 'That did not match. Please try again.', tone: 'error' });
       // A code is single-use: clear it so a spent code is never resent.
       if (active === 'code') setEmailCode('');
+      if (active === 'totp' && useBackup) setBackup('');
       if (active === 'passkey') { /* token is fresh each try */ }
       return;
     }
@@ -159,7 +173,7 @@ export const ReauthSheet: React.FC<ReauthSheetProps> = ({
     !busy &&
     (active === 'passkey' ||
       (active === 'password' && !!password) ||
-      (active === 'totp' && totp.length === 6) ||
+      (active === 'totp' && (useBackup ? backupReady : totp.length === 6)) ||
       (active === 'code' && emailCode.length === 6));
 
   if (!open && !closing) return null;
@@ -231,9 +245,43 @@ export const ReauthSheet: React.FC<ReauthSheetProps> = ({
           )}
 
           {active === 'totp' && (
-            <div className="space-y-2">
-              <OtpBoxes label="Authenticator code" value={totp} onChange={setTotp} />
-              <p className="text-center text-[13px] text-text-4">The 6-digit code from your authenticator app.</p>
+            <div className="space-y-4">
+              {/* The second factor is one door with two keys, and a phone that
+                  lost its authenticator app still has the eight codes it was
+                  given at setup. */}
+              <Segmented
+                value={useBackup ? 'backup' : 'code'}
+                onChange={(v) => {
+                  setUseBackup(v === 'backup');
+                  setNotice(null);
+                }}
+                options={[
+                  { value: 'code', label: 'Authenticator app' },
+                  { value: 'backup', label: 'Backup code' },
+                ]}
+                label="Which second factor"
+              />
+              {useBackup ? (
+                <Field
+                  label="Backup code"
+                  placeholder="a9cc-b08c-9939-bdaa"
+                  aria-label="Backup code"
+                  type="text"
+                  inputMode="text"
+                  autoComplete="one-time-code"
+                  spellCheck={false}
+                  value={backup}
+                  onChange={(e) => setBackup(formatBackupCode(e.target.value))}
+                  maxLength={19}
+                  className="font-mono tracking-[0.12em]"
+                  hint="One of the eight codes saved at setup. It works once."
+                />
+              ) : (
+                <>
+                  <OtpBoxes label="Authenticator code" value={totp} onChange={setTotp} />
+                  <p className="text-center text-[13px] text-text-4">The 6-digit code from your authenticator app.</p>
+                </>
+              )}
             </div>
           )}
 

@@ -83,6 +83,20 @@ export const validateTwoFactorCode = (code: string): string | undefined => {
   return undefined;
 };
 
+/** A backup code is sixteen hex characters in four groups — `a9cc-b08c-9939-bdaa`.
+ *  The account service lowercases a code and drops its dashes before hashing it,
+ *  so the groups are only there to be read and copied by eye, and typing a code
+ *  without them still verifies. */
+export const formatBackupCode = (raw: string): string =>
+  raw.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 16).replace(/(.{4})(?=.)/g, '$1-');
+
+export const validateBackupCode = (code: string): string | undefined => {
+  const hex = code.replace(/[^A-Z0-9]/gi, '');
+  if (!hex) return 'Backup code is required';
+  if (hex.length !== 16) return 'A backup code is 16 characters, in four groups of four';
+  return undefined;
+};
+
 export const validateDob = (dob: string): string | undefined => {
   if (!dob) return 'Date of birth is required';
   const birthDate = new Date(dob);

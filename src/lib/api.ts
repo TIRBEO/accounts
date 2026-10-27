@@ -676,6 +676,13 @@ export interface MagicLinkVerifyResult {
   magicEmail?: string | null;
   /** Where the emailed link asked to land (server allowlist-validated) — was dropped before. */
   redirectTo?: string | null;
+  /**
+   * The link is valid and the mailbox is proven, but the account has an
+   * authenticator on it. The server answers 200 `{ requiresMfa: true, tempToken }`
+   * and issues no session; the person has to finish at the sign-in screen, where
+   * the second factor is actually asked for.
+   */
+  requires2FA?: boolean;
 }
 
 /**
@@ -687,6 +694,7 @@ export async function verifyMagicLink(token: string): Promise<MagicLinkVerifyRes
   const result = await apiPost<{
     email?: string;
     requiresLogout?: boolean;
+    requiresMfa?: boolean;
     currentEmail?: string | null;
     magicEmail?: string | null;
     redirect_to?: string | null;
@@ -703,6 +711,14 @@ export async function verifyMagicLink(token: string): Promise<MagicLinkVerifyRes
       currentEmail: result.data.currentEmail ?? null,
       magicEmail: result.data.magicEmail ?? null,
       error: 'That sign-in link is for a different account.',
+    };
+  }
+  if (result.ok && result.data?.requiresMfa) {
+    return {
+      ok: false,
+      requires2FA: true,
+      email: result.data.email,
+      error: 'This account uses two-factor authentication. Sign in and enter your code.',
     };
   }
   if (!result.ok || !result.data?.email) {

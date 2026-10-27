@@ -43,11 +43,9 @@
     <link rel="dns-prefetch" href="https://myprofile.tirbeo.com">
 
     <!-- Resolve the palette before the first paint so there is no unstyled
-         flash. Key "tirbeo:theme"; must stay identical to THEME_BOOT in
-         src/lib/theme.ts. -->
-    <script>
-      (function(){try{var k="tirbeo:theme";var v=localStorage.getItem(k);var t=(v==="dark"||v==="light"||v==="system")?v:"system";var a=t==="light"||(t==="system"&&window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches)?"light":"dark";document.documentElement.setAttribute("data-theme",a);document.documentElement.style.colorScheme=a;}catch(e){}})();
-    </script>
+         flash. External file rather than inline so the CSP can forbid
+         'unsafe-inline' scripts. -->
+    <script src="/theme-boot.js"></script>
 
     <script type="module" src="/src/main.tsx"></script>
   </head>

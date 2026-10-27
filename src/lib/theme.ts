@@ -71,6 +71,3 @@ export function onSystemThemeChange(onChange: () => void) {
   mq.addEventListener("change", handler);
   return () => mq.removeEventListener("change", handler);
 }
-
-/** Inlined in <head> so the palette is correct on the very first paint. */
-export const THEME_BOOT = `(function(){try{var k="${THEME_KEY}";var v=localStorage.getItem(k);var t=(v==="dark"||v==="light"||v==="system")?v:"system";var a=t==="dark"||(t==="system"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";document.documentElement.setAttribute("data-theme",a);document.documentElement.style.colorScheme=a;}catch(e){}})();`;

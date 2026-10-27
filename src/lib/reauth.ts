@@ -20,6 +20,9 @@ export interface ReauthProof {
   password?: string;
   /** 6 digits from the authenticator app. */
   code?: string;
+  /** One of the codes saved at 2FA setup — the service takes it in place of an
+      app code, and spends it on the check. */
+  backupCode?: string;
   /** 6 digits emailed to the sign-in address — its own field: `code` means TOTP. */
   reauthCode?: string;
   /** ≤5-min JWT from the passkey reauth ceremony. */

@@ -17,6 +17,17 @@ const PROVIDER_ICONS: Record<string, React.ReactNode> = {
 };
 
 function getParam(key: string): string { return new URLSearchParams(window.location.search).get(key) || ''; }
+/** Drop a one-time credential from the address bar. Left alone, a hand-off
+    token survives in browser history, in any link copied from the bar, and in
+    the referrer of whatever page opens next. */
+function scrubParams(...names: string[]) {
+  try {
+    const q = new URLSearchParams(window.location.search);
+    for (const name of names) q.delete(name);
+    const rest = q.toString();
+    window.history.replaceState({}, '', `${window.location.pathname}${rest ? `?${rest}` : ''}`);
+  } catch {}
+}
 function sanitizeTarget(raw: string): string { if (!raw) return DEFAULT_DASHBOARD_URL; const clean = unwrapHandoffTarget(raw); if (isAllowedRedirectTarget(clean)) return clean; return DEFAULT_DASHBOARD_URL; }
 const verifiedMagicTokens = new Set<string>();
 
@@ -31,11 +42,13 @@ export const CallbackView: React.FC<CallbackViewProps> = ({ onToast }) => {
 
   const isMerge = getParam('oauth') === 'merge';
   const mergeMode: 'login' | 'transfer' = getParam('mode') === 'transfer' ? 'transfer' : 'login';
-  const mergeToken = getParam('token');
+  // Read once, into state: the URL is scrubbed below, and a hand-off token
+  // re-read from an emptied query string would silently become ''.
+  const [mergeToken] = useState(() => getParam('token'));
+  const [magicToken] = useState(() => getParam('magic_token'));
   const provider = getParam('provider') || '';
   const providerLabel = PROVIDER_LABELS[provider] || provider || 'sign-in';
   const redirectTo = sanitizeTarget(getParam('redirect_to'));
-  const magicToken = getParam('magic_token');
 
   const [magicStatus, setMagicStatus] = useState<'idle' | 'verifying' | 'success' | 'error'>('idle');
   const [magicError, setMagicError] = useState('');
@@ -45,7 +58,7 @@ export const CallbackView: React.FC<CallbackViewProps> = ({ onToast }) => {
       if (verifiedMagicTokens.has(magicToken)) return;
       verifiedMagicTokens.add(magicToken);
       setChecking(true); setMagicStatus('verifying');
-      try { window.history.replaceState({}, '', window.location.pathname + window.location.search.replace(/[\?&]magic_token=[^&]+/, '').replace(/^\?$/, '')); } catch {}
+      scrubParams('magic_token');
       verifyMagicLink(magicToken).then((res) => {
         if (res.ok) {
           trackEvent('auth.login_success', { metadata: { method: 'magic_link' } });
@@ -69,7 +82,7 @@ export const CallbackView: React.FC<CallbackViewProps> = ({ onToast }) => {
       }).catch((err) => { trackError('callback:magic-link-verify', err); setMagicStatus('error'); setMagicError('Could not verify magic link. Please try again.'); setChecking(false); });
       return;
     }
-    if (isMerge) { setChecking(false); return; }
+    if (isMerge) { scrubParams('token'); setChecking(false); return; }
 
     // Explicit denial carried in the callback URL (provider refused / consent denied).
     const deniedParam = getParam('error') || getParam('denied');

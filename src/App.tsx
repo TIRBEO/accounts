@@ -48,7 +48,11 @@ async function attachLinkToken(showToast: (msg: string, type: ToastType) => void
           return null;
         }
         showToast('Provider connected to your account', 'success');
-        return res.data?.redirect_to || null;
+        // The API allow-lists this before it answers, and this is the value the
+        // code navigates to most directly — so it is checked here too rather
+        // than trusted because it came from our own origin.
+        const target = res.data?.redirect_to || null;
+        return target && isAllowedRedirectTarget(target) ? target : null;
       })
       .finally(() => { linkTokenAtBoot = null; });
   }
@@ -128,6 +132,16 @@ export default function App() {
     const exchange = async () => {
       const result = await verifyMagicLink(token);
       if (result.block) { goBlocked(); return; }
+      // The mailbox is proven but the account has an authenticator: the link
+      // cannot finish the sign-in, and the sign-in screen is where the code is
+      // actually asked for. Carry the address over so it is one field away.
+      if (result.requires2FA) {
+        showToast(result.error || 'This account uses two-factor authentication.', 'info');
+        setTimeout(() => {
+          window.location.href = `/login?email=${encodeURIComponent(result.email || '')}`;
+        }, 900);
+        return;
+      }
       if (!result.ok) {
         showToast(result.error || 'This magic link is invalid or has expired.', 'error');
         return;
