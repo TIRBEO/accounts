@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Megaphone } from 'lucide-react';
+import { SymbolAnnouncements } from '@tirbeo/design-tokens';
 import { subscribe, type RealtimeChannel } from '../lib/realtime';
 
 /**
@@ -48,7 +48,7 @@ export const RealtimeBanner: React.FC = () => {
 
   return (
     <div role="status" className="tb-notice">
-      <Megaphone size={15} aria-hidden />
+      <SymbolAnnouncements />
       <span>{message}</span>
     </div>
   );

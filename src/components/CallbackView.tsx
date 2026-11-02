@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { CheckCircle2, Mail, XCircle } from 'lucide-react';
+import { SfCheckmarkCircleFill, SfEnvelope, SfXmarkCircleFill } from '@tirbeo/design-tokens';
 import { getCurrentUser, apiPost, verifyMagicLink } from '../lib/api';
 import { isAllowedRedirectTarget, unwrapHandoffTarget, DEFAULT_DASHBOARD_URL } from '../lib/redirect';
 import { haptic } from '../lib/haptics';
@@ -11,8 +11,8 @@ import { AuthShell, PrimaryButton, SecondaryButton, Spinner } from './ui/ig-ui';
 
 const PROVIDER_LABELS: Record<string, string> = { github: 'GitHub', google: 'Google', discord: 'Discord' };
 const PROVIDER_ICONS: Record<string, React.ReactNode> = {
-  github: <GitHubIcon className="h-5 w-5 text-fg" />,
-  google: <GoogleIcon className="h-5 w-5" />,
+  github: <GitHubIcon className="size-[22px] text-fg" />,
+  google: <GoogleIcon className="size-[22px]" />,
   discord: <DiscordIcon className="h-5 w-5 text-[#5865F2]" />,
 };
 
@@ -133,35 +133,35 @@ export const CallbackView: React.FC<CallbackViewProps> = ({ onToast }) => {
           {magicStatus === 'verifying' || checking ? (
             <div className="flex flex-col items-center gap-4 py-4 text-center">
               <div className="grid size-20 place-items-center rounded-2xl border border-border bg-card">
-                <Mail size={30} className="text-text-2" />
+                <SfEnvelope scale={1.7} className="text-text-2" />
               </div>
               <div>
                 <h1 className="tb-heading">Verifying magic link</h1>
                 <p className="tb-sub mt-1.5">One-time link — please wait</p>
               </div>
-              <span className="inline-flex items-center gap-2 text-[16px] text-text-3">
+              <span className="inline-flex items-center gap-2 text-callout text-text-3">
                 <Spinner /> Verifying…
               </span>
             </div>
           ) : magicStatus === 'success' ? (
             <div className="flex flex-col items-center gap-3 py-3 text-center">
               <div className="grid size-20 place-items-center rounded-2xl border border-border bg-card">
-                <CheckCircle2 size={32} className="text-success" />
+                <SfCheckmarkCircleFill scale={1.7} className="text-success" />
               </div>
               <div>
                 <h1 className="tb-heading">You&apos;re signed in</h1>
                 <p className="tb-sub mt-1.5">Magic link verified — opening your workspace.</p>
               </div>
-              <p className="text-[16px] text-text-4">Redirecting to {redirectTo.replace(/^https?:\/\//,'').slice(0,32)}…</p>
+              <p className="text-callout text-text-4">Redirecting to {redirectTo.replace(/^https?:\/\//,'').slice(0,32)}…</p>
             </div>
           ) : (
             <div className="flex flex-col items-center gap-3 py-3 text-center">
               <div className="grid size-20 place-items-center rounded-2xl border border-border bg-card">
-                <Mail size={30} className="text-danger" />
+                <SfEnvelope scale={1.7} className="text-danger" />
               </div>
               <div>
                 <h1 className="tb-heading">Link expired or already used</h1>
-                <p className="tb-sub mt-2 leading-relaxed">{magicError || 'This magic link is invalid or already used. Each link works once only.'}</p>
+                <p className="tb-sub mt-2 ">{magicError || 'This magic link is invalid or already used. Each link works once only.'}</p>
               </div>
               <div className="mt-2 flex w-full flex-col gap-3">
                 <PrimaryButton type="button" onClick={() => { window.location.href = '/'; }}>Back to login</PrimaryButton>
@@ -180,35 +180,35 @@ export const CallbackView: React.FC<CallbackViewProps> = ({ onToast }) => {
         {denied ? (
           <div role="alert" className="flex flex-col items-center gap-3 py-6 text-center">
             <div className="grid size-20 place-items-center rounded-2xl border border-border bg-card">
-              <XCircle size={30} className="text-danger" />
+              <SfXmarkCircleFill scale={1.7} className="text-danger" />
             </div>
             <h1 className="tb-heading">Not allowed</h1>
-            <p className="tb-sub mt-1.5 max-w-[360px] leading-relaxed">{denied}</p>
+            <p className="tb-sub mt-1.5 max-w-[360px] ">{denied}</p>
           </div>
         ) : isMerge ? (
           <>
             <div className="mb-5 flex flex-col items-center text-center">
               <div className="mb-4 grid size-16 place-items-center rounded-xl border border-border bg-card">
-                {PROVIDER_ICONS[provider] || <CheckCircle2 size={24} className="text-text-2" />}
+                {PROVIDER_ICONS[provider] || <SfCheckmarkCircleFill scale={1.35} className="text-text-2" />}
               </div>
               <h1 className="tb-heading">{mergeMode === 'transfer' ? `Transfer ${providerLabel} here?` : `Merge ${providerLabel} account?`}</h1>
-              <p className="mt-2 max-w-[320px] text-[16px] leading-relaxed text-text-3">
+              <p className="mt-2 max-w-[320px] text-callout text-text-3">
                 {mergeMode === 'transfer' ? `This ${providerLabel} account is linked to another account. Transfer moves sign-in to your current account.` : `An existing account shares this email. Merging links ${providerLabel} sign-in to it.`}
               </p>
             </div>
-            {error && <p role="alert" className="mb-3 text-center text-[16px] text-danger-text">{error}</p>}
+            {error && <p role="alert" className="mb-3 text-center text-callout text-danger-text">{error}</p>}
             <PrimaryButton type="button" onClick={handleMergeConfirm} disabled={merging} loading={merging}>
               {mergeMode === 'transfer' ? 'Transfer here' : 'Merge & continue'}
             </PrimaryButton>
             <div className="mt-3">
               <SecondaryButton type="button" onClick={handleMergeCancel} disabled={merging}>Cancel</SecondaryButton>
             </div>
-            <p className="mt-3 text-center text-[16px] leading-relaxed text-text-4">Accounts are only merged when emails match exactly.</p>
+            <p className="mt-3 text-center text-callout text-text-4">Accounts are only merged when emails match exactly.</p>
           </>
         ) : (
           <div role="status" aria-live="polite" className="flex flex-col items-center gap-3 py-7 text-center">
             <Spinner size={20} />
-            <p className="text-[16px] text-text-3">Signing in…</p>
+            <p className="text-callout text-text-3">Signing in…</p>
           </div>
         )}
       </div>

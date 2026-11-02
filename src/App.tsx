@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback, type ReactNode, lazy, Suspense } from 'react';
-import { CheckCircle2, AlertCircle, Info } from 'lucide-react';
+import { SfCheckmarkCircleFill, SfExclamationmarkCircleFill, SfInfoCircle } from '@tirbeo/design-tokens';
 
 const AuthCard = lazy(() => import('./components/auth/AuthCard').then((m) => ({ default: m.AuthCard })));
 import { SessionGate } from './components/auth/SessionGate';
@@ -62,7 +62,7 @@ async function attachLinkToken(showToast: (msg: string, type: ToastType) => void
 /** StrictMode mounts effects twice; a magic-link token is spent on the first pass. */
 let magicRan = false;
 
-const TOAST_ICON: Record<ToastType, ReactNode> = { success: <CheckCircle2 size={18} />, error: <AlertCircle size={18} />, info: <Info size={18} /> };
+const TOAST_ICON: Record<ToastType, ReactNode> = { success: <SfCheckmarkCircleFill />, error: <SfExclamationmarkCircleFill />, info: <SfInfoCircle /> };
 
 /**
  * Tirbeo Accounts — the tirbeo.com shell: sticky wordmark header, one centred

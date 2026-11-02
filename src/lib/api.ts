@@ -1,7 +1,8 @@
 // ═══ TIRBEO API CLIENT ═══
-// Talks to apps/api (Next.js). The API runs on localhost:3000 in dev and
-// https://api.tirbeo.com in prod — same convention as the other apps in the
-// monorepo (dashboard, forms, support, admin).
+// Talks to apps/api (Next.js). One domain: in prod the API lives on the same
+// origin as the apps it serves (https://tirbeo.com/api/*); api.tirbeo.com is a
+// redirect kept for old links. Same convention as the other apps in the
+// monorepo (myprofile, admin, forms, support).
 //
 // All auth is cookie-session based: successful login/signup/2FA/OTP/magic-link
 // set an httpOnly __session cookie that the dashboard (and other apps)
@@ -21,8 +22,19 @@ const configuredApiUrl =
   dropLoopbackInProd(import.meta.env.NEXT_PUBLIC_API_URL as string | undefined);
 
 // Exported for realtime.ts (Pusher channel auth endpoint on the same origin)
-export const API_BASE_URL = configuredApiUrl?.replace(/\/$/, '') ||
-  (import.meta.env.DEV ? 'http://localhost:3000' : 'https://api.tirbeo.com');
+export const API_BASE_URL = (() => {
+  if (configuredApiUrl) return configuredApiUrl.replace(/\/$/, '');
+  // Same-origin in production: accounts.tirbeo.com and the API share one
+  // deployment, so a relative /api always targets the right environment —
+  // previews included. Loopback hosts are never treated as prod.
+  try {
+    const h = window.location.hostname;
+    if (h && !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(h)) {
+      return `${window.location.protocol}//${window.location.host}`;
+    }
+  } catch { /* SSR or no window yet */ }
+  return import.meta.env.DEV ? 'http://localhost:3000' : 'https://tirbeo.com';
+})();
 
 export interface ApiResult<T = unknown> {
   ok: boolean;

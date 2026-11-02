@@ -15,11 +15,11 @@
   color-scheme: dark;
 
   /* Canonical landing tokens — Threads×Apple monochrome. */
-  --bg: #101010;
-  --card: #1c1c1e;
-  --surface: #1c1c1e;
-  --surface-2: #262629;
-  --surface-3: #333337;
+  --bg: #1c1c1e;
+  --card: #2a2a2d;
+  --surface: #2a2a2d;
+  --surface-2: #333337;
+  --surface-3: #3d3d42;
   --fg: #f5f5f5;
   --muted: #a1a1a6;
   --link: #78a6ff;
@@ -30,13 +30,13 @@
   --border: #333337;
   --border-strong: #45454a;
   --divider: #333337;
-  --hover: #262629;
+  --hover: #333337;
   --accent: #0064E0;
   --accent-hover: #0a5ac9;
   --accent-press: #084fb0;
   --accent-text: #0064E0;
-  --accent-fg: #111111;
-  /* Filled-button plate: near-white on charcoal, black label. */
+  --accent-fg: #ffffff;
+  /* Filled-button plate: Instagram blue with a white label. */
   --accent-solid: #0064E0;
   --accent-solid-hover: #0a5ac9;
   --danger: #ff5a60;
@@ -48,22 +48,22 @@
   --stack-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
     "Liberation Mono", monospace;
   --scrim: rgb(0 0 0 / 62%);
-  --field: #262629;
+  --field: #333337;
   --fill: rgba(120, 120, 128, 0.24);
   --fill-hover: rgba(120, 120, 128, 0.34);
   --fill-press: rgba(120, 120, 128, 0.42);
   --hairline: #333337;
-  --glass: rgba(16, 16, 16, 0.85);
-  --glass-2: rgba(16, 16, 16, 0.94);
-  --glass-3: #1c1c1e;
+  --glass: rgba(28, 28, 30, 0.85);
+  --glass-2: rgba(28, 28, 30, 0.94);
+  --glass-3: #2a2a2d;
   --ambient: rgba(255, 255, 255, 0.05);
   --faint: rgba(255, 255, 255, 0.06);
 
   /* Accounts-only tokens */
-  --surface-hover: #333337;
-  --field-focus: #333337;
-  --field-hover: #2c2c2f;
-  --autofill-fill: #262629;
+  --surface-hover: #3d3d42;
+  --field-focus: #3d3d42;
+  --field-hover: #3d3d42;
+  --autofill-fill: #333337;
   --border-hover: #45454a;
   --track: #333337;
   --accent-soft: rgba(245, 245, 245, 0.16);
@@ -89,7 +89,7 @@
   --btn-disabled-fg: rgba(255, 255, 255, 0.45);
 
   /* Premium layer — flat charcoal plate (no hue), neutral focus ring. */
-  --plate: linear-gradient(180deg, #262629 0%, #1c1c1e 100%);
+  --plate: linear-gradient(180deg, #333337 0%, #2a2a2d 100%);
   --plate-edge: inset 0 1px 0 rgba(255, 255, 255, 0.06);
   --glow-a: radial-gradient(720px 380px at 50% -10%, rgba(245, 245, 245, 0.05), transparent 70%);
   --glow-b: radial-gradient(1000px 560px at 88% 112%, rgba(245, 245, 245, 0.03), transparent 65%);
@@ -717,7 +717,7 @@
   min-height: 44px;
   padding: 0 20px;
   border: 0;
-  border-radius: 10px;
+  border-radius: 999px;
   font: inherit;
   font-size: 0.9375rem;
   line-height: 1.25rem;

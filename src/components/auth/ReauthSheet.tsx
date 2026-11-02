@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import { Fingerprint, KeyRound, ShieldCheck, X } from 'lucide-react';
+import { SfKeyHorizontal, SymbolPasskey, SfShieldLefthalfFilledBadgeCheckmark, SfXmark } from '@tirbeo/design-tokens';
 import {
   PrimaryButton,
   SecondaryButton,
@@ -204,22 +204,22 @@ export const ReauthSheet: React.FC<ReauthSheetProps> = ({
         <header className="flex shrink-0 items-center justify-between gap-3 border-b border-divider px-5 py-4">
           <div className="flex min-w-0 items-center gap-3">
             <div className="grid size-10 shrink-0 place-items-center rounded-lg border border-border bg-field text-text-3">
-              <ShieldCheck className="size-[18px]" />
+              <SfShieldLefthalfFilledBadgeCheckmark scale={1.15} />
             </div>
-            <h2 id="reauth-title" className="truncate text-lg font-semibold text-fg">{title}</h2>
+            <h2 id="reauth-title" className="truncate text-headline text-fg">{title}</h2>
           </div>
           <button
             type="button"
             onClick={startClose}
             aria-label="Close"
-            className="shrink-0 cursor-pointer rounded-md p-2 text-muted-foreground transition-colors hover:bg-fill hover:text-foreground"
+            className="icon-btn shrink-0"
           >
-            <X className="size-4" />
+            <SfXmark />
           </button>
         </header>
 
         <div className="px-5 py-5 sm:px-6">
-          <p className="mb-4 text-[15px] leading-relaxed text-text-3">{description}</p>
+          <p className="mb-4 text-subhead text-text-3">{description}</p>
 
           {choices.length > 1 && (
             <div className="mb-5">
@@ -279,7 +279,7 @@ export const ReauthSheet: React.FC<ReauthSheetProps> = ({
               ) : (
                 <>
                   <OtpBoxes label="Authenticator code" value={totp} onChange={setTotp} />
-                  <p className="text-center text-[13px] text-text-4">The 6-digit code from your authenticator app.</p>
+                  <p className="text-center text-footnote text-text-4">The 6-digit code from your authenticator app.</p>
                 </>
               )}
             </div>
@@ -288,7 +288,7 @@ export const ReauthSheet: React.FC<ReauthSheetProps> = ({
           {active === 'code' && (
             <div className="space-y-4">
               {sentTo ? (
-                <p className="text-center text-[14px] text-text-3">
+                <p className="text-center text-subhead text-text-3">
                   We emailed a code to <span className="font-semibold text-fg">{sentTo}</span>.{' '}
                   <TextButton onClick={handleSendCode} disabled={sendingCode}>
                     {sendingCode ? 'Sending…' : 'Resend'}
@@ -297,7 +297,7 @@ export const ReauthSheet: React.FC<ReauthSheetProps> = ({
               ) : (
                 <SecondaryButton type="button" onClick={handleSendCode} disabled={sendingCode}>
                   <span className="inline-flex items-center justify-center gap-2">
-                    {sendingCode ? <Spinner size={16} /> : <KeyRound size={16} />}
+                    {sendingCode ? <Spinner size={16} /> : <SfKeyHorizontal />}
                     Email me a code
                   </span>
                 </SecondaryButton>
@@ -309,9 +309,9 @@ export const ReauthSheet: React.FC<ReauthSheetProps> = ({
           {active === 'passkey' && (
             <div className="flex flex-col items-center gap-2 py-2 text-center">
               <div className="grid size-14 place-items-center rounded-xl border border-border bg-field text-text-3">
-                <Fingerprint className="size-6" />
+                <SymbolPasskey scale={1.5} />
               </div>
-              <p className="text-[14px] leading-relaxed text-text-3">
+              <p className="text-subhead text-text-3">
                 Confirm with the passkey on this device to continue.
               </p>
             </div>

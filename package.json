@@ -16,12 +16,12 @@
     "@vercel/analytics": "^2.0.1",
     "@vercel/speed-insights": "^2.0.0",
     "@vitejs/plugin-react": "^5.0.4",
-    "lucide-react": "^0.546.0",
     "pusher-js": "^8.6.0",
     "react": "^19.0.1",
     "react-dom": "^19.0.1",
     "react-easy-crop": "^6.2.3",
-    "vite": "^6.2.3"
+    "vite": "^6.2.3",
+    "@tirbeo/design-tokens": "file:../../packages/design-tokens"
   },
   "devDependencies": {
     "@axe-core/react": "^4.13.0",

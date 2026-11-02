@@ -1,12 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import Cropper, { type Area } from "react-easy-crop";
-import {
-  AlertCircle,
-  Check,
-  Image as ImageIcon,
-  RotateCw,
-  X,
-} from "lucide-react";
+import { SfArrowClockwise, SfCheckmark, SfExclamationmarkCircleFill, SfPhoto, SfXmark } from '@tirbeo/design-tokens';
 import { RangeSlider, Spinner } from "./ui/ig-ui";
 
 interface ImageCropEditorProps {
@@ -178,10 +172,10 @@ export const ImageCropEditor: React.FC<ImageCropEditorProps> = ({
         {/* Header */}
         <div className="flex items-center justify-between border-b border-divider px-6 py-4">
           <div>
-            <h3 className="text-lg font-semibold text-fg">
+            <h3 className="text-headline text-fg">
               Edit photo
             </h3>
-            <p className="mt-1 text-[13.5px] text-text-3">
+            <p className="mt-1 text-footnote text-text-3">
               Crop and save your profile photo.
             </p>
           </div>
@@ -189,9 +183,9 @@ export const ImageCropEditor: React.FC<ImageCropEditorProps> = ({
             type="button"
             onClick={onCancel}
             aria-label="Close"
-            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-md border-none bg-transparent text-muted-foreground transition-colors hover:bg-fill hover:text-foreground"
+            className="icon-btn"
           >
-            <X size={18} />
+            <SfXmark />
           </button>
         </div>
 
@@ -205,12 +199,12 @@ export const ImageCropEditor: React.FC<ImageCropEditorProps> = ({
           )}
           {mediaError ? (
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-black/85 p-8 text-center text-white/90">
-              <ImageIcon size={28} className="text-muted-foreground" />
-              <span className="text-[17px]">{mediaError}</span>
+              <SfPhoto scale={1.5} className="text-muted-foreground" />
+              <span className="text-body">{mediaError}</span>
               <button
                 type="button"
                 onClick={onCancel}
-                className="mt-2 cursor-pointer rounded-full border border-white/[0.12] bg-white/[0.08] px-3.5 py-2 text-[16px] text-white/85 transition-colors hover:bg-white/[0.15]"
+                className="mt-2 cursor-pointer rounded-full border border-white/[0.12] bg-white/[0.08] px-3.5 py-2 text-callout text-white/85 transition-colors hover:bg-white/[0.15]"
               >
                 Close
               </button>
@@ -249,14 +243,14 @@ export const ImageCropEditor: React.FC<ImageCropEditorProps> = ({
               onClick={() => setRotation((r) => (r + 90) % 360)}
               className="btn btn-secondary btn-sm cursor-pointer"
             >
-              <RotateCw size={13} />
+              <SfArrowClockwise />
               Rotate
             </button>
           </div>
 
           {mediaError && (
-            <div className="flex items-center gap-2 text-[15px] text-danger-text">
-              <AlertCircle size={13} className="shrink-0" />
+            <div className="flex items-center gap-2 text-subhead text-danger-text">
+              <SfExclamationmarkCircleFill className="shrink-0" />
               {mediaError}
             </div>
           )}
@@ -275,7 +269,7 @@ export const ImageCropEditor: React.FC<ImageCropEditorProps> = ({
               disabled={isProcessing || mediaLoading || !!mediaError || !cropArea}
               className="btn btn-primary btn-sm cursor-pointer"
             >
-              {isProcessing ? <Spinner size={14} /> : <Check size={15} />}
+              {isProcessing ? <Spinner size={14} /> : <SfCheckmark />}
               {isProcessing ? "Saving…" : "Save photo"}
             </button>
           </div>

@@ -113,7 +113,7 @@ export const TurnstileCaptcha: React.FC<TurnstileCaptchaProps> = ({
     <div className={className}>
       <div ref={containerRef} />
       {failed ? (
-        <p className="mt-2 text-[12px] leading-relaxed text-amber-400/90" role="alert">
+        <p className="mt-2 text-caption1 text-amber-400/90" role="alert">
           {TURNSTILE_HUMAN_ERROR}
         </p>
       ) : null}

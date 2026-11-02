@@ -1,7 +1,10 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Camera, ChevronDown, Trash2, UserRound } from 'lucide-react';
+import { DisplayAvatarPlate as SymbolAvatarPlaceholder, DisplayTrash as SymbolTrash, SfCamera, SfChevronDown } from '@tirbeo/design-tokens';
+
+/* The plate and the badge are display-size targets, not glyphs in a sentence,
+   so they take their box from CSS instead of the line. */
 import { Field, PrimaryButton, SelectField, TextAreaField } from '../../ui/ig-ui';
 import { GENDERS, WORK_KEYS, type WorkKey } from '../../../lib/profile-fields';
 import { validateDob } from '../../../lib/validations';
@@ -113,7 +116,7 @@ export const SignupStep2: React.FC<SignupStep2Props> = ({
           {profilePic ? (
             <img src={profilePic} alt="Profile" className="size-full object-cover" />
           ) : (
-            <UserRound className="avatar-ph" strokeWidth={1.4} />
+            <SymbolAvatarPlaceholder className="avatar-ph" />
           )}
           <button
             type="button"
@@ -123,7 +126,7 @@ export const SignupStep2: React.FC<SignupStep2Props> = ({
             className="avatar-cta"
           >
             <span>
-              <Camera className="size-5" />
+              <SfCamera />
               {profilePic ? 'Change' : 'Upload'}
             </span>
           </button>
@@ -143,7 +146,7 @@ export const SignupStep2: React.FC<SignupStep2Props> = ({
               aria-label="Remove profile photo"
               className="avatar-x"
             >
-              <Trash2 className="size-5" />
+              <SymbolTrash />
             </button>
           )}
         </div>
@@ -183,7 +186,7 @@ export const SignupStep2: React.FC<SignupStep2Props> = ({
                 <option key={m} value={String(i)}>{m}</option>
               ))}
             </select>
-            <ChevronDown aria-hidden />
+            <SfChevronDown />
           </div>
           <div className="dob-cell">
             <select
@@ -198,7 +201,7 @@ export const SignupStep2: React.FC<SignupStep2Props> = ({
                 <option key={d} value={String(d)}>{d}</option>
               ))}
             </select>
-            <ChevronDown aria-hidden />
+            <SfChevronDown />
           </div>
           <div className="dob-cell">
             <select
@@ -213,7 +216,7 @@ export const SignupStep2: React.FC<SignupStep2Props> = ({
                 <option key={y} value={String(y)}>{y}</option>
               ))}
             </select>
-            <ChevronDown aria-hidden />
+            <SfChevronDown />
           </div>
         </div>
         {dobError && (
@@ -228,7 +231,7 @@ export const SignupStep2: React.FC<SignupStep2Props> = ({
           <span>
             Work details <em>Optional</em>
           </span>
-          <ChevronDown aria-hidden />
+          <SfChevronDown />
         </summary>
         <div className="work-body">
           {WORK_KEYS.map((key) =>

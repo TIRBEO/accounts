@@ -15,7 +15,7 @@ import type { ToastType } from '../../lib/toast';
  * competes with the one action the screen is actually asking for.
  */
 const FOOTER_ACTION =
-  'inline-flex min-h-10 items-center rounded-full px-1 text-[14px] font-semibold ' +
+  'inline-flex min-h-11 items-center rounded-lg px-2 text-headline ' +
   'text-accent-text transition-colors duration-150 hover:text-accent-2-hover ' +
   'active:text-accent-press';
 import {

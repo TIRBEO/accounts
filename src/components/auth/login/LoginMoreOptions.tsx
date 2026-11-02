@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { HelpCircle, Link2, LifeBuoy, Mail } from 'lucide-react';
+import { SfEnvelope, SfLifepreserver, SfLink, SfQuestionmarkCircleFill } from '@tirbeo/design-tokens';
 import { checkEmailExists } from '../../../lib/api';
 import { Field, FormNotice, PrimaryButton, Spinner } from '../../ui/ig-ui';
 import { validateEmail } from '../../../lib/validations';
@@ -55,10 +55,10 @@ type OptionConfig = {
 };
 
 const icons: Record<string, React.ReactNode> = {
-  code: <Mail className="size-[18px]" />,
-  magic: <Link2 className="size-[18px]" />,
-  forgot: <HelpCircle className="size-[18px]" />,
-  recovery: <LifeBuoy className="size-[18px]" />,
+  code: <SfEnvelope scale={1.05} />,
+  magic: <SfLink scale={1.05} />,
+  forgot: <SfQuestionmarkCircleFill scale={1.05} />,
+  recovery: <SfLifepreserver scale={1.05} />,
 };
 
 export const LoginMoreOptions: React.FC<LoginMoreOptionsProps> = ({

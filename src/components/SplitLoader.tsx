@@ -14,11 +14,11 @@ export const SplitLoader: React.FC<{ active: boolean }> = ({ active }) => {
       const t = setTimeout(() => {
         setLeaving(false);
         setVisible(false);
-      }, 320);
+      }, 220);
       return () => clearTimeout(t);
     }
     setLeaving(false);
-    const t = setTimeout(() => setVisible(true), 120);
+    const t = setTimeout(() => setVisible(true), 90);
     return () => clearTimeout(t);
   }, [active]);
 

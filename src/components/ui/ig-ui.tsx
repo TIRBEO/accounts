@@ -1,11 +1,7 @@
 import React, { useRef, useState, type ReactNode } from 'react';
-import {
-  ChevronDown,
-  ChevronRight,
-  Eye,
-  EyeOff,
-} from 'lucide-react';
+import { SfChevronDown, SfChevronRight, SfEye, SfEyeSlash } from '@tirbeo/design-tokens';
 import { startOAuth, type OAuthProvider } from '../../lib/oauth';
+import { haptic } from '../../lib/haptics';
 import { GitHubIcon, GoogleIcon, DiscordIcon } from '../SocialIcons';
 
 /* ═══════════════════════════════════════════════════════════════════════
@@ -163,7 +159,7 @@ export function TextButton({
       className={cn(
         // A text button is still a button: give it a 40px hit area so it is
         // tappable on a phone, and let colour carry the affordance.
-        'inline-flex min-h-10 items-center gap-1.5 rounded-full px-1 text-[14px] font-semibold text-text-3',
+        'inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-headline text-accent-text',
         'transition-colors hover:text-fg active:text-text-2',
         'disabled:opacity-45',
         className,
@@ -194,9 +190,11 @@ export function FormNotice({ notice }: { notice?: { msg: string; tone: 'error' |
  * hairline border, grey plate, and an accent border on focus. The whole box
  * is the target.
  */
+/* `field-shell` carries the premium treatment (fill, inner highlight, focus
+   glow) in index.css; the utilities here keep layout and type local. */
 const FIELD_LINE =
-  'w-full rounded-lg border border-border bg-input px-4 text-base text-fg ' +
-  'transition-[border-color,background-color] duration-150 ' +
+  'w-full field-shell rounded-xl border border-border bg-input px-4 text-body text-fg ' +
+  'transition-[border-color,background-color,box-shadow] duration-150 ' +
   'placeholder:text-placeholder hover:border-border-strong hover:bg-field-hover ' +
   'focus:border-accent focus:bg-field-focus';
 
@@ -284,7 +282,7 @@ export function TextAreaField({
         id={fieldId}
         rows={rows}
         aria-invalid={error ? true : undefined}
-        className={cn(FIELD_LINE, 'resize-none py-3 leading-snug', error && '!border-danger', className)}
+        className={cn(FIELD_LINE, 'resize-none py-3 ', error && '!border-danger', className)}
         {...textProps}
       />
       {error ? (
@@ -300,17 +298,28 @@ export function TextAreaField({
   );
 }
 
-/** The reveal toggle that sits on the baseline. */
+/**
+ * The reveal toggle. Both symbols are mounted and cross-faded with a spring
+ * scale — the SF Symbols "Replace" motion — instead of hard-cutting one node
+ * for another. The visible box is 32px; the hit region stays 44 via ::before.
+ */
 export function PasswordToggle({ shown, onToggle }: { shown: boolean; onToggle: () => void }) {
   return (
     <button
       type="button"
-      onClick={onToggle}
+      onClick={() => {
+        haptic('light');
+        onToggle();
+      }}
       aria-label={shown ? 'Hide password' : 'Show password'}
       aria-pressed={shown}
-      className="grid size-10 place-items-center rounded-full text-text-4 transition-colors hover:bg-hover hover:text-fg"
+      data-shown={shown || undefined}
+      className="pw-toggle icon-btn text-text-4"
     >
-      {shown ? <EyeOff className="size-5" /> : <Eye className="size-5" />}
+      <span className="pw-toggle-glyphs" aria-hidden="true">
+        <SfEye />
+        <SfEyeSlash />
+      </span>
     </button>
   );
 }
@@ -367,7 +376,7 @@ export function SelectField({
             </option>
           ))}
         </select>
-        <ChevronDown className="pointer-events-none absolute right-4 top-1/2 size-5 -translate-y-1/2 text-text-4" />
+        <SfChevronDown className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-text-4" />
       </div>
     </div>
   );
@@ -421,7 +430,7 @@ export function ConsentCheck({
           </svg>
         ) : null}
       </span>
-      <span className="min-w-0 flex-1 text-[14px] leading-relaxed text-text-2">{label}</span>
+      <span className="min-w-0 flex-1 text-subhead text-text-2">{label}</span>
     </span>
   );
 }
@@ -487,9 +496,10 @@ export function OtpBoxes({
             refs.current[Math.min(text.length, length - 1)]?.focus();
           }}
           className={cn(
-            'otp-box h-14 min-w-0 flex-1 rounded-lg border border-border bg-input text-center text-[22px] font-semibold text-fg',
-            'transition-[border-color,background-color] duration-150',
+            'otp-box field-shell h-14 min-w-0 flex-1 rounded-xl border border-border bg-input text-center text-title2 font-semibold text-fg',
+            'transition-[border-color,background-color,box-shadow,transform] duration-150',
             'hover:border-border-strong hover:bg-field-hover focus:border-accent focus:bg-field-focus',
+            value[i] ? 'otp-box--filled' : '',
             // Variant rules always beat the base ones; a plain `border-danger` would
             // lose its tie with `border-border` to sheet order and never show.
             error && '!border-danger',
@@ -534,7 +544,7 @@ export function RangeSlider({
             {label}
           </label>
           {format ? (
-            <span className="text-[14px] tabular-nums text-text-3">{format(value)}</span>
+            <span className="text-subhead tabular-nums text-text-3">{format(value)}</span>
           ) : null}
         </div>
       ) : null}
@@ -588,7 +598,7 @@ export function Segmented<T extends string>({
             aria-checked={active}
             onClick={() => onChange(o.value)}
             className={cn(
-              'flex-1 rounded-lg px-3 py-2 text-[14px] font-medium transition-colors duration-150',
+              'flex-1 rounded-lg px-3 py-2 text-subhead font-medium transition-colors duration-150',
               active ? 'bg-card text-fg shadow-ambient' : 'text-text-3 hover:bg-hover hover:text-fg',
             )}
           >
@@ -613,9 +623,9 @@ export function Block({
 }) {
   return (
     <div className="mb-8">
-      <h3 className="mb-4 text-[19px] font-semibold text-fg">{title}</h3>
+      <h3 className="mb-4 text-title3 text-fg">{title}</h3>
       {children}
-      {hint ? <p className="mt-3 text-[13px] leading-relaxed text-text-4">{hint}</p> : null}
+      {hint ? <p className="mt-3 text-footnote text-text-4">{hint}</p> : null}
     </div>
   );
 }
@@ -650,13 +660,13 @@ export function Row({
     <>
       {icon ? <span className="shrink-0 text-text-4">{icon}</span> : null}
       <span className="min-w-0 flex-1">
-        <span className={cn('block text-[15px] leading-snug', danger ? 'text-danger-text' : 'text-fg')}>
+        <span className={cn('block text-subhead ', danger ? 'text-danger-text' : 'text-fg')}>
           {label}
         </span>
-        {sub ? <span className="mt-1 block text-[14px] leading-snug text-text-3">{sub}</span> : null}
+        {sub ? <span className="mt-1 block text-subhead text-text-3">{sub}</span> : null}
       </span>
-      {right ? <span className="shrink-0 text-[15px] tabular-nums text-text-3">{right}</span> : null}
-      {chevron !== false && onClick ? <ChevronRight className="size-[22px] shrink-0 text-text-4" /> : null}
+      {right ? <span className="shrink-0 text-subhead tabular-nums text-text-3">{right}</span> : null}
+      {chevron !== false && onClick ? <SfChevronRight className="shrink-0 text-text-4" /> : null}
     </>
   );
   const cls = 'flex w-full items-center gap-3.5 px-4 py-3.5 text-left text-fg transition-colors hover:bg-hover';
@@ -684,8 +694,8 @@ export function CardToggle({
   return (
     <div className="flex items-center gap-3.5 px-4 py-3.5">
       <span className="min-w-0 flex-1">
-        <span className="block text-[16px] leading-snug text-fg">{label}</span>
-        {sub ? <span className="mt-1 block text-[14px] leading-snug text-text-3">{sub}</span> : null}
+        <span className="block text-callout text-fg">{label}</span>
+        {sub ? <span className="mt-1 block text-subhead text-text-3">{sub}</span> : null}
       </span>
       <button
         type="button"
@@ -729,7 +739,7 @@ export function OAuthRow({ disabled = false }: { disabled?: boolean }) {
           key={p.id}
           type="button"
           disabled={disabled}
-          onClick={() => startOAuth(p.id)}
+          onClick={() => { haptic("light"); startOAuth(p.id); }}
           aria-label={`Continue with ${p.name}`}
           className="oauth-item"
         >
@@ -746,7 +756,7 @@ export function OrDivider({ label = 'or' }: { label?: string }) {
   return (
     <div className="or-divider flex items-center gap-3" role="separator">
       <span className="h-px flex-1 bg-divider" />
-      <span className="text-[12px] font-medium tracking-[0.01em] text-text-3">
+      <span className="text-caption1 font-medium tracking-[0.01em] text-text-3">
         {label}
       </span>
       <span className="h-px flex-1 bg-divider" />

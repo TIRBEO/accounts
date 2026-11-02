@@ -1,5 +1,6 @@
 import { useEffect, useSyncExternalStore } from 'react';
-import { Laptop, Moon, Sun } from 'lucide-react';
+import { haptic } from '../lib/haptics';
+import { Auto, LightMode, Moon } from '@tirbeo/design-tokens';
 import {
   applyTheme,
   readTheme,
@@ -8,8 +9,10 @@ import {
   type ThemeId,
 } from '../lib/theme';
 
-const ORDER: ThemeId[] = ['system', 'dark', 'light'];
-const ICON = { system: Laptop, dark: Moon, light: Sun };
+const ORDER: ThemeId[] = ['system', 'light', 'dark'];
+/* One fixed box for all three states — the symbols differ in aspect ratio, so
+   sizing them through the text line made Auto look small and Light huge. */
+const ICON = { system: Auto, light: LightMode, dark: Moon };
 const LABEL = { system: 'Auto', dark: 'Dark', light: 'Light' };
 
 /**
@@ -38,11 +41,15 @@ export function ThemeToggle() {
   return (
     <button
       type="button"
-      onClick={cycle}
+      onClick={() => {
+        haptic('light');
+        cycle();
+      }}
       aria-label={`Theme: ${LABEL[theme]}. Click to change.`}
-      className="inline-flex size-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-fill hover:text-foreground"
+      title={`Theme: ${LABEL[theme]}`}
+      className="icon-btn"
     >
-      <Icon className="size-[18px]" aria-hidden="true" />
+      <Icon className="size-[19px]" />
     </button>
   );
 }

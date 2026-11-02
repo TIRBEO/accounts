@@ -22,7 +22,7 @@ const DEV_PORTS: Record<string, number> = {
   api: 3000,
   forms: 3004,
   support: 3004,
-  admin: 4000,
+  admin: 3004,
   cdn: 4400,
 };
 
