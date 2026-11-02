@@ -159,7 +159,7 @@ export const ImageCropEditor: React.FC<ImageCropEditorProps> = ({
 
   return (
     <div
-      className="image-crop-editor fixed inset-0 z-[300] flex items-center justify-center bg-scrim p-4 backdrop-blur-sm"
+      className="image-crop-editor fixed inset-0 z-[300] flex items-center justify-center bg-scrim p-4"
       onClick={onCancel}
     >
       <div

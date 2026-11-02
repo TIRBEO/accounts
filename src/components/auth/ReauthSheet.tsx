@@ -190,7 +190,7 @@ export const ReauthSheet: React.FC<ReauthSheetProps> = ({
         type="button"
         aria-label="Cancel"
         onClick={startClose}
-        className={`sheet-scrim${out} absolute inset-0 cursor-default bg-scrim backdrop-blur-sm`}
+        className={`sheet-scrim${out} absolute inset-0 cursor-default bg-scrim`}
       />
 
       <div

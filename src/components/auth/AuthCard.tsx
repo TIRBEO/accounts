@@ -1345,7 +1345,7 @@ export const AuthCard: React.FC<AuthCardProps> = ({
             /* The crop editor's own chunk is still on its way. A tap that
                answers with nothing looks like a dead control, so the scrim it
                will sit under arrives first, with the ring on it. */
-            <div className="fixed inset-0 z-[300] grid place-items-center bg-scrim text-white/70 backdrop-blur-sm" aria-busy="true">
+            <div className="fixed inset-0 z-[300] grid place-items-center bg-scrim text-white/70" aria-busy="true">
               <span className="sr-only">Opening the photo editor…</span>
               <Spinner size={26} />
             </div>
