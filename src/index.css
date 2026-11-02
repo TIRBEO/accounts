@@ -14,80 +14,91 @@
 :root[data-theme="dark"] {
   color-scheme: dark;
 
-  /* Canonical landing tokens */
-  --bg: #1c1c1e;
-  --card: #2c2c2e;
-  --surface: #2c2c2e;
-  --surface-2: #3a3a3c;
-  --surface-3: #48484a;
-  --fg: #ffffff;
-  --muted: #b6b6bd;
-  --link: #64a5ff;
-  --text-2: #ebeaf0;
-  --text-3: #b6b6bd;
-  --text-4: #a8a8af;
-  --placeholder: #a8a8af;
-  --border: #48484a;
-  --border-strong: #5a5a5e;
-  --divider: #38383a;
-  --hover: #3a3a3c;
-  --accent: #0a84ff;
-  --accent-hover: #409cff;
-  --accent-press: #0060c9;
-  --accent-text: #64a5ff;
-  --accent-fg: #ffffff;
-  /* Filled-button blue. iOS #0a84ff only reaches 3.65:1 under white text,
-     which fails WCAG AA; these clear 4.5:1 while staying systemBlue. */
-  --accent-solid: #0a63e5;
-  --accent-solid-hover: #0a52c9;
-  --danger: #ff453a;
-  --danger-text: #ff6961;
-  --success: #32d74b;
-  --warn: #ffd60a;
-  --stack-sans: -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto,
+  /* Canonical landing tokens — Threads×Apple monochrome. */
+  --bg: #101010;
+  --card: #1c1c1e;
+  --surface: #1c1c1e;
+  --surface-2: #262629;
+  --surface-3: #333337;
+  --fg: #f5f5f5;
+  --muted: #a1a1a6;
+  --link: #78a6ff;
+  --text-2: #d6d6db;
+  --text-3: #a1a1a6;
+  --text-4: #77777d;
+  --placeholder: #77777d;
+  --border: #333337;
+  --border-strong: #45454a;
+  --divider: #333337;
+  --hover: #262629;
+  --accent: #0064E0;
+  --accent-hover: #0a5ac9;
+  --accent-press: #084fb0;
+  --accent-text: #0064E0;
+  --accent-fg: #111111;
+  /* Filled-button plate: near-white on charcoal, black label. */
+  --accent-solid: #0064E0;
+  --accent-solid-hover: #0a5ac9;
+  --danger: #ff5a60;
+  --danger-text: #ff5a60;
+  --success: #42b875;
+  --warn: #e6b65c;
+  --stack-sans: -apple-system, BlinkMacSystemFont, ui-sans-serif, system-ui, "Segoe UI", Roboto,
     Helvetica, Arial, sans-serif;
   --stack-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
     "Liberation Mono", monospace;
   --scrim: rgb(0 0 0 / 62%);
-  --field: #3a3a3c;
+  --field: #262629;
   --fill: rgba(120, 120, 128, 0.24);
   --fill-hover: rgba(120, 120, 128, 0.34);
   --fill-press: rgba(120, 120, 128, 0.42);
-  --hairline: #38383a;
-  --glass: rgba(28, 28, 30, 0.85);
-  --glass-2: rgba(28, 28, 30, 0.94);
-  --glass-3: #2c2c2e;
+  --hairline: #333337;
+  --glass: rgba(16, 16, 16, 0.85);
+  --glass-2: rgba(16, 16, 16, 0.94);
+  --glass-3: #1c1c1e;
   --ambient: rgba(255, 255, 255, 0.05);
   --faint: rgba(255, 255, 255, 0.06);
 
   /* Accounts-only tokens */
-  --surface-hover: #48484a;
-  --field-focus: #48484a;
-  --field-hover: #404043;
-  --autofill-fill: #3a3a3c;
-  --border-hover: #5a5a5e;
-  --track: #3a3a3c;
-  --accent-soft: rgba(10, 132, 255, 0.32);
-  --accent-soft-ring: rgba(10, 132, 255, 0.28);
-  --ig: #0a84ff;
-  --ig-hover: #409cff;
-  --ig-press: #0060c9;
-  --btn-label: rgba(255, 255, 255, 0.85);
-  --accent-2: #64a5ff;
-  --accent-2-hover: #8ebdff;
-  --accent-2-press: #409cff;
-  --success-text: #4ade60;
-  --warn-text: #ffd60a;
+  --surface-hover: #333337;
+  --field-focus: #333337;
+  --field-hover: #2c2c2f;
+  --autofill-fill: #262629;
+  --border-hover: #45454a;
+  --track: #333337;
+  --accent-soft: rgba(245, 245, 245, 0.16);
+  --accent-soft-ring: rgba(245, 245, 245, 0.28);
+  --ig: #f5f5f5;
+  --ig-hover: #ffffff;
+  --ig-press: #dcdce0;
+  --btn-label: rgba(17, 17, 17, 0.85);
+  --accent-2: #f5f5f5;
+  --accent-2-hover: #ffffff;
+  --accent-2-press: #dcdce0;
+  --success-text: #42b875;
+  --warn-text: #e6b65c;
   --ring: var(--accent);
-  --focus-ring: #0a84ff;
+  --focus-ring: #0095F6;
   --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-exit: cubic-bezier(0.32, 0, 0.67, 0);
   --ink: #ffffff;
-  --ink-fg: #1c1c1e;
-  --btn-line: #48484a;
-  --btn-line-hover: #5a5a5e;
+  --ink-fg: #101010;
+  --btn-line: #333337;
+  --btn-line-hover: #45454a;
   --btn-disabled-bg: rgba(255, 255, 255, 0.12);
   --btn-disabled-fg: rgba(255, 255, 255, 0.45);
+
+  /* Premium layer — flat charcoal plate (no hue), neutral focus ring. */
+  --plate: linear-gradient(180deg, #262629 0%, #1c1c1e 100%);
+  --plate-edge: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --glow-a: radial-gradient(720px 380px at 50% -10%, rgba(245, 245, 245, 0.05), transparent 70%);
+  --glow-b: radial-gradient(1000px 560px at 88% 112%, rgba(245, 245, 245, 0.03), transparent 65%);
+  --accent-glow: rgba(245, 245, 245, 0.25);
+  --btn-primary-bg: #0064E0;
+  --btn-primary-bg-hover: #0a5ac9;
+  --focus-glow: 0 0 0 3px rgba(245, 245, 245, 0.22);
+  --press-shade: rgba(0, 0, 0, 0.3);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 
   /* shadcn-style aliases */
   --background: var(--bg);
@@ -111,70 +122,82 @@
 :root[data-theme="light"] {
   color-scheme: light;
 
-  --bg: #f2f2f7;
-  --card: #ffffff;
-  --surface: #ffffff;
-  --surface-2: #f2f2f7;
-  --surface-3: #e8e8ee;
-  --fg: #171717;
-  --muted: #5d5d66;
-  --link: #0068d6;
-  --text-2: #3f3f46;
-  --text-3: #5d5d66;
-  --text-4: #6e6e76;
-  --placeholder: #6e6e76;
-  --border: #d1d1d6;
-  --border-strong: #c6c6c8;
-  --divider: #c6c6c8;
-  --hover: #ececf1;
-  --accent: #007aff;
-  --accent-hover: #0066d6;
-  --accent-press: #0055b8;
-  --accent-text: #0068d6;
+  --bg: #ffffff;
+  --card: #f5f5f5;
+  --surface: #f5f5f5;
+  --surface-2: #ffffff;
+  --surface-3: #ebebeb;
+  --fg: #111111;
+  --muted: #777777;
+  --link: #3267c8;
+  --text-2: #3a3a3d;
+  --text-3: #777777;
+  --text-4: #999999;
+  --placeholder: #999999;
+  --border: #e8e8e8;
+  --border-strong: #dcdcdc;
+  --divider: #e8e8e8;
+  --hover: #f0f0f0;
+  --accent: #0064E0;
+  --accent-hover: #0a5ac9;
+  --accent-press: #084fb0;
+  --accent-text: #0064E0;
   --accent-fg: #ffffff;
-  --accent-solid: #0062cc;
-  --accent-solid-hover: #004fb8;
-  --danger: #e0342c;
-  --danger-text: #c9261f;
-  --success: #1ea64b;
-  --warn: #c47b00;
+  --accent-solid: #0064E0;
+  --accent-solid-hover: #0a5ac9;
+  --danger: #d9363e;
+  --danger-text: #d9363e;
+  --success: #248a52;
+  --warn: #b7791f;
   --scrim: rgb(18 19 22 / 45%);
   --field: #ffffff;
   --fill: rgba(120, 120, 128, 0.16);
   --fill-hover: rgba(120, 120, 128, 0.24);
   --fill-press: rgba(120, 120, 128, 0.32);
-  --hairline: #c6c6c8;
+  --hairline: #e8e8e8;
   --glass: rgba(255, 255, 255, 0.86);
   --glass-2: rgba(255, 255, 255, 0.95);
   --glass-3: #ffffff;
   --ambient: rgba(18, 19, 22, 0.04);
   --faint: rgba(18, 19, 22, 0.05);
 
-  --surface-hover: #dcdce2;
-  --field-focus: #ffffff;
-  --field-hover: #f7f7fa;
-  --autofill-fill: #ffffff;
-  --border-hover: #b8b8be;
+  --surface-hover: #f0f0f0;
+  --field-focus: #fafafa;
+  --field-hover: #f5f5f5;
+  --autofill-fill: #f5f5f5;
+  --border-hover: #dcdcdc;
   --track: rgba(120, 120, 128, 0.24);
-  --accent-soft: rgba(0, 122, 255, 0.24);
-  --accent-soft-ring: rgba(0, 122, 255, 0.2);
-  --ig: #007aff;
-  --ig-hover: #0066d6;
-  --ig-press: #0055b8;
-  --btn-label: rgba(255, 255, 255, 0.85);
-  --accent-2: #0068d6;
-  --accent-2-hover: #0055b8;
-  --accent-2-press: #004494;
-  --success-text: #146c33;
-  --warn-text: #8a5200;
+  --accent-soft: rgba(17, 17, 17, 0.08);
+  --accent-soft-ring: rgba(17, 17, 17, 0.18);
+  --ig: #111111;
+  --ig-hover: #000000;
+  --ig-press: #2b2b2b;
+  --btn-label: rgba(255, 255, 255, 0.9);
+  --accent-2: #111111;
+  --accent-2-hover: #000000;
+  --accent-2-press: #2b2b2b;
+  --success-text: #248a52;
+  --warn-text: #b7791f;
   --ring: var(--accent);
-  --focus-ring: #007aff;
-  --ink: #171717;
+  --focus-ring: #0095F6;
+  --ink: #111111;
   --ink-fg: #ffffff;
-  --btn-line: #d1d1d6;
-  --btn-line-hover: #c6c6c8;
+  --btn-line: #e8e8e8;
+  --btn-line-hover: #dcdcdc;
   --btn-disabled-bg: rgba(18, 19, 22, 0.08);
   --btn-disabled-fg: rgba(18, 19, 22, 0.42);
+
+  /* Premium layer — plates stay white here; the lift comes from shadow. */
+  --plate: linear-gradient(180deg, #ffffff 0%, #fbfbfe 100%);
+  --plate-edge: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --glow-a: radial-gradient(720px 380px at 50% -10%, rgba(17, 17, 17, 0.03), transparent 70%);
+  --glow-b: radial-gradient(1000px 560px at 88% 112%, rgba(17, 17, 17, 0.02), transparent 65%);
+  --accent-glow: rgba(17, 17, 17, 0.18);
+  --btn-primary-bg: #0064E0;
+  --btn-primary-bg-hover: #0a5ac9;
+  --focus-glow: 0 0 0 3px rgba(17, 17, 17, 0.16);
+  --press-shade: rgba(18, 19, 22, 0.08);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 
   --background: var(--bg);
   --foreground: var(--fg);
@@ -270,16 +293,41 @@
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
 
-  --shadow-ambient: 0 1px 2px rgb(0 0 0 / 45%), 0 10px 26px -18px rgb(0 0 0 / 60%);
-  --shadow-card: 0 1px 2px rgb(0 0 0 / 45%), 0 10px 26px -18px rgb(0 0 0 / 60%);
-  --shadow-pop: 0 10px 30px -8px rgb(0 0 0 / 55%);
-  --shadow-sheet: 0 -20px 60px -12px rgb(0 0 0 / 68%);
+  --shadow-ambient: 0 1px 2px rgb(0 0 0 / 40%), 0 10px 26px -18px rgb(0 0 0 / 55%);
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 35%), 0 2px 6px -1px rgb(0 0 0 / 22%),
+    0 18px 44px -22px rgb(0 0 0 / 60%);
+  --shadow-pop: 0 1px 2px rgb(0 0 0 / 35%), 0 14px 40px -12px rgb(0 0 0 / 62%);
+  --shadow-sheet: 0 -24px 70px -14px rgb(0 0 0 / 70%);
 
   --radius-sm: 8px;
   --radius-md: 10px;
   --radius-lg: 14px;
   --radius-xl: 17px;
   --radius-2xl: 20px;
+
+  /* ── Dynamic Type (HIG iOS Large default) — shared with @tirbeo/design-tokens
+     src/dynamic-type.css. Keep the two files in step when either changes. */
+  --text-display: 2.125rem; /* Large Title 34/41 */
+  --text-display--line-height: 2.5625rem;
+  --text-title2: 1.375rem; /* Title 2 22/28 */
+  --text-title2--line-height: 1.75rem;
+  --text-title3: 1.25rem; /* Title 3 20/25 */
+  --text-title3--line-height: 1.5625rem;
+  --text-headline: 1.0625rem; /* Headline 17/22 semibold */
+  --text-headline--line-height: 1.375rem;
+  --text-headline--font-weight: 600;
+  --text-body: 1.0625rem; /* Body 17/22 — the platform default */
+  --text-body--line-height: 1.375rem;
+  --text-callout: 1rem; /* Callout 16/21 */
+  --text-callout--line-height: 1.3125rem;
+  --text-subhead: 0.9375rem; /* Subheadline 15/20 */
+  --text-subhead--line-height: 1.25rem;
+  --text-footnote: 0.8125rem; /* Footnote 13/18 */
+  --text-footnote--line-height: 1.125rem;
+  --text-caption1: 0.75rem; /* Caption 1 12/16 */
+  --text-caption1--line-height: 1rem;
+  --text-caption2: 0.6875rem; /* Caption 2 11/13 — the iOS minimum */
+  --text-caption2--line-height: 0.8125rem;
 
   --animate-fade-in: fade-in 180ms ease-out both;
 }
@@ -302,11 +350,12 @@
   body {
     min-width: 20rem;
     overflow-x: hidden;
-    background: var(--bg);
+    background: var(--glow-a), var(--glow-b), var(--bg);
+    background-attachment: fixed;
     color: var(--fg);
     font-family: var(--stack-sans);
-    font-size: 16px;
-    line-height: 1.5;
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
     overscroll-behavior-y: none;
@@ -442,8 +491,8 @@
 .site-header.is-scrolled {
   border-bottom-color: var(--divider);
   background: var(--glass);
-  backdrop-filter: blur(18px) saturate(150%);
-  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
 }
 
 .site-header-inner {
@@ -464,7 +513,8 @@
 
 .site-brand {
   border-radius: 8px;
-  font-size: 18px;
+  font-size: 1.125rem;
+  line-height: 1.4375rem;
   font-weight: 600;
   letter-spacing: -0.015em;
   color: var(--fg);
@@ -500,7 +550,8 @@
   gap: 12px;
   max-width: 72rem;
   margin: 0 auto;
-  font-size: 14px;
+  font-size: 0.9375rem;
+  line-height: 1.25rem;
   color: var(--text-3);
 }
 
@@ -544,27 +595,143 @@
    carries the meaning, the radius never changes.
    ═══════════════════════════════════════════════════════════════════════ */
 
+/* ── Icon-only control ───────────────────────────────────────────────────
+   One box, one recipe for every close/toggle glyph button: a dainty 32px
+   visible circle whose ::before keeps the HIG's 44pt hit region. */
+.icon-btn {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-4);
+  transition: background-color 150ms ease, color 150ms ease, transform 150ms var(--ease-spring);
+}
+
+.icon-btn::before {
+  content: "";
+  position: absolute;
+  inset: 50%;
+  width: 44px;
+  height: 44px;
+  translate: -50% -50%;
+}
+
+.icon-btn:hover {
+  background: var(--fill-hover);
+  color: var(--fg);
+}
+
+.icon-btn:active {
+  transform: scale(0.92);
+}
+
+.icon-btn > svg {
+  animation: symbol-draw 260ms var(--ease-enter) both;
+}
+
+/* Close marks inside mounted panels draw themselves in — SF Symbols' draw-on,
+   done with a clip wipe. */
+.sheet-panel .icon-btn > svg,
+.image-crop-editor-panel .icon-btn > svg {
+  animation: symbol-draw 260ms var(--ease-enter) both;
+}
+
+@keyframes symbol-draw {
+  from {
+    clip-path: inset(0 100% 0 0);
+    opacity: 0.4;
+    scale: 0.86;
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+/* Password reveal — both glyphs stacked, cross-faded with a spring scale
+   (the "Replace" motion). data-shown flips which one is on top. */
+.pw-toggle {
+  width: 32px;
+  height: 32px;
+}
+
+.pw-toggle-glyphs {
+  position: relative;
+  display: block;
+  width: 1em;
+  height: 1em;
+  font-size: 17px;
+}
+
+.pw-toggle-glyphs > svg {
+  position: absolute;
+  inset: 50%;
+  translate: -50% -50%;
+  /* The inline box is aspect-shaped (wider than tall); force a square so the
+     cross-fade swaps two identical footprints. */
+  width: 17px !important;
+  height: 17px !important;
+  /* Square optical box, aspect preserved inside it — the two glyphs differ in
+     width, so an em-following box made one read smaller than the other. */
+  width: 17px !important;
+  height: 17px !important;
+  max-width: none;
+  transition: opacity 180ms ease, transform 240ms var(--ease-spring);
+}
+
+.pw-toggle-glyphs > svg:first-child {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.pw-toggle-glyphs > svg:last-child {
+  opacity: 0;
+  transform: scale(0.8);
+}
+
+.pw-toggle[data-shown] .pw-toggle-glyphs > svg:first-child {
+  opacity: 0;
+  transform: scale(0.8);
+}
+
+.pw-toggle[data-shown] .pw-toggle-glyphs > svg:last-child {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Instagram's button language: solid blue fill, no gradient, no glow, no
+   inset highlight — a flat 10px plate whose only states are darker on hover
+   and dimmed on press. Every action in this app follows that one recipe. */
 .btn {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 42px;
+  /* HIG: every control needs a 44pt hit region. */
+  min-height: 44px;
   padding: 0 20px;
   border: 0;
-  border-radius: 999px;
+  border-radius: 10px;
   font: inherit;
-  font-size: 14.5px;
+  font-size: 0.9375rem;
+  line-height: 1.25rem;
   font-weight: 600;
   letter-spacing: -0.01em;
   white-space: nowrap;
   text-decoration: none;
   cursor: pointer;
-  transition: background-color 150ms ease, color 150ms ease, transform 150ms ease;
+  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease,
+    opacity 120ms ease, transform 120ms ease;
 }
 
 .btn:active {
-  transform: scale(0.995);
+  transform: scale(0.97);
 }
 
 .btn:disabled,
@@ -576,15 +743,16 @@
    plate and the label. Half-transparent blue reads as "loading", not "off". */
 .btn-primary:disabled,
 .btn-primary[aria-disabled="true"] {
-  background: var(--btn-disabled-bg);
-  color: var(--btn-disabled-fg);
+  background: var(--accent-solid);
+  color: var(--accent-fg);
+  opacity: 0.35;
 }
 
 .btn-secondary:disabled,
 .btn-secondary[aria-disabled="true"],
 .btn-quiet:disabled,
 .btn-quiet[aria-disabled="true"] {
-  opacity: 0.5;
+  opacity: 0.4;
 }
 
 .btn:focus-visible {
@@ -597,13 +765,14 @@
   color: var(--accent-fg);
 }
 
-.btn-primary:hover {
+.btn-primary:hover:not(:disabled) {
   background: var(--accent-solid-hover);
 }
 
 .btn-secondary {
   background: var(--fill);
-  color: var(--accent-text);
+  border: 0;
+  color: var(--fg);
 }
 
 .btn-secondary:hover {
@@ -612,22 +781,38 @@
 
 .btn-quiet {
   background: transparent;
-  color: var(--text-3);
+  color: var(--accent-text);
 }
 
 .btn-quiet:hover {
   background: var(--fill);
-  color: var(--fg);
-}
-
-.btn-sm {
-  min-height: 36px;
-  padding: 0 14px;
-  font-size: 13.5px;
+  color: var(--accent-text);
 }
 
 .btn-block {
   width: 100%;
+}
+
+/* Field chrome — translucent plate with a top highlight; focus adds the
+   accent border plus a soft glow ring instead of a hard outline. */
+.field-shell {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.field-shell:focus-visible,
+.field-shell:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: var(--focus-glow), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+:root[data-theme="light"] .field-shell {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 1px 2px rgb(16 24 40 / 5%);
+}
+
+:root[data-theme="light"] .field-shell:focus,
+:root[data-theme="light"] .field-shell:focus-visible {
+  box-shadow: var(--focus-glow), inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 
 /* ═══════════════════════════════════════════════════════════════════════
@@ -645,8 +830,8 @@
 }
 
 .tb-sub {
-  font-size: 15px;
-  line-height: 1.6;
+  font-size: 0.9375rem;
+  line-height: 1.25rem;
   color: var(--text-3);
   text-align: center;
   text-wrap: balance;
@@ -662,8 +847,8 @@
 .tb-lede {
   margin: 0;
   text-align: center;
-  font-size: 15px;
-  line-height: 1.5;
+  font-size: 0.9375rem;
+  line-height: 1.25rem;
   color: var(--text-3);
 }
 
@@ -675,7 +860,8 @@
 .tb-label {
   display: block;
   margin-bottom: 8px;
-  font-size: 14px;
+  font-size: 0.9375rem;
+  line-height: 1.25rem;
   font-weight: 500;
   color: var(--text-2);
 }
@@ -699,7 +885,8 @@
   border: 0;
   background: none;
   font: inherit;
-  font-size: 13px;
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
   font-weight: 500;
   color: var(--text-3);
   cursor: pointer;
@@ -717,8 +904,8 @@
 
 .tb-hint {
   margin-top: 6px;
-  font-size: 12.5px;
-  line-height: 1.45;
+  font-size: 0.75rem;
+  line-height: 1rem;
   color: var(--text-4);
 }
 
@@ -757,7 +944,8 @@
   width: min(460px, 100%);
   margin: auto;
   padding: 0;
-  font-size: 15px;
+  font-size: 0.9375rem;
+  line-height: 1.25rem;
   text-align: left;
 }
 
@@ -777,7 +965,8 @@
 
 .login-kicker {
   margin: 0 0 8px;
-  font-size: 12px;
+  font-size: 0.75rem;
+  line-height: 1rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -797,8 +986,8 @@
 .login-sub {
   margin-top: 10px;
   max-width: 38ch;
-  font-size: 15px;
-  line-height: 1.6;
+  font-size: 0.9375rem;
+  line-height: 1.25rem;
   color: var(--text-3);
 }
 
@@ -806,8 +995,8 @@
   margin-top: 28px;
   padding-top: 22px;
   border-top: 1px solid var(--divider);
-  font-size: 13px;
-  line-height: 1.55;
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
   text-align: center;
   color: var(--text-3);
 }
@@ -827,7 +1016,8 @@
 .login-card input,
 .login-card select,
 .login-card textarea {
-  font-size: 16px;
+  font-size: 1rem;
+  line-height: 1.3125rem;
   transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
 }
 
@@ -893,12 +1083,13 @@
   align-items: center;
   gap: 4px;
   min-width: 44px;
-  min-height: 32px;
+  min-height: 44px;
   padding: 2px 4px 2px 0;
   border: 0;
   background: transparent;
   font-family: inherit;
-  font-size: 13px;
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
   font-weight: 600;
   color: var(--text-3);
   transition: color 150ms ease;
@@ -921,7 +1112,8 @@
    renders as a field hint, so it is read out with the input it describes. */
 .field-note-danger {
   display: inline-block;
-  font-size: 13px;
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
   font-weight: 600;
   color: var(--danger-text);
   animation: fade-in 180ms var(--ease-enter) both;
@@ -946,7 +1138,8 @@
 .form-notice {
   margin-top: -4px;
   text-align: center;
-  font-size: 14px;
+  font-size: 0.9375rem;
+  line-height: 1.25rem;
   font-weight: 500;
   animation: fade-in 180ms var(--ease-enter) both;
 }
@@ -969,12 +1162,17 @@
 }
 
 .more-ways-btn {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 44px;
   padding: 4px 6px;
   border: 0;
   background: none;
   font: inherit;
-  font-size: 14px;
+  font-size: 0.9375rem;
+  line-height: 1.25rem;
   font-weight: 500;
   color: var(--text-3);
   transition: color 150ms ease;
@@ -1002,14 +1200,27 @@
   max-width: 100%;
   overflow-wrap: anywhere;
   color: var(--fg);
-  font-size: 17px;
+  font-size: 1.0625rem;
+  line-height: 1.375rem;
   font-weight: 600;
 }
 
 .otp-box {
   height: 58px;
   border-radius: 14px;
-  font-size: 24px;
+  font-size: 1.5rem;
+  line-height: 1.875rem;
+}
+
+/* A digit landing earns a little pop — spring scale, then settle. */
+.otp-box--filled {
+  animation: otp-pop 240ms var(--ease-spring);
+}
+
+@keyframes otp-pop {
+  from {
+    transform: scale(0.94);
+  }
 }
 
 /* "More ways to sign in" — hairline list, no boxes. */
@@ -1096,7 +1307,8 @@
 
 .mwo-line-label {
   display: block;
-  font-size: 15px;
+  font-size: 0.9375rem;
+  line-height: 1.25rem;
   font-weight: 600;
   color: var(--fg);
 }
@@ -1104,13 +1316,15 @@
 .mwo-line-sub {
   display: block;
   margin-top: 3px;
-  font-size: 13px;
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
   color: var(--text-4);
 }
 
 .mwo-line-action {
   flex: none;
-  font-size: 13.5px;
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
   font-weight: 600;
   color: var(--accent-text);
   transition: color 150ms ease;
@@ -1142,13 +1356,14 @@
   justify-content: center;
   gap: 8px;
   min-width: 0;
-  height: 42px;
+  min-height: 44px;
   padding: 0 10px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--field);
+  border: 0;
+  border-radius: 10px;
+  background: var(--fill);
   color: var(--fg);
-  font-size: 13.5px;
+  font-size: 0.9375rem;
+  line-height: 1.25rem;
   font-weight: 600;
   letter-spacing: -0.01em;
   cursor: pointer;
@@ -1156,8 +1371,7 @@
 }
 
 .oauth-item:hover {
-  background: var(--field-hover);
-  border-color: var(--border-strong);
+  background: var(--fill-hover);
 }
 
 .oauth-item:active {
@@ -1184,8 +1398,8 @@
 }
 
 .oauth-ico svg {
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
   display: block;
 }
 
@@ -1202,7 +1416,8 @@
 }
 
 .or-divider span:not([aria-hidden]) {
-  font-size: 12px;
+  font-size: 0.75rem;
+  line-height: 1rem;
   font-weight: 500;
   letter-spacing: 0.01em;
   color: var(--text-3);
@@ -1248,9 +1463,10 @@
   min-width: 0;
   padding: 8px 14px;
   border: 1px solid var(--border-strong);
-  border-radius: 999px;
+  border-radius: 8px;
   background: var(--field);
-  font-size: 14px;
+  font-size: 0.9375rem;
+  line-height: 1.25rem;
   color: var(--text-2);
   text-align: left;
   overflow: hidden;
@@ -1272,7 +1488,8 @@
   align-items: center;
   justify-content: center;
   gap: 12px;
-  font-size: 15px;
+  font-size: 0.9375rem;
+  line-height: 1.25rem;
   color: var(--text-4);
 }
 
@@ -1308,7 +1525,8 @@
   flex: none;
   min-width: 6em;
   margin-left: 4px;
-  font-size: 13px;
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
   text-align: right;
   white-space: nowrap;
   color: var(--text-3);
@@ -1340,8 +1558,8 @@
   background: var(--glass);
   border: 1px solid var(--border);
   box-shadow: var(--shadow-pop);
-  backdrop-filter: blur(18px) saturate(150%);
-  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
 }
 
 /* Skeleton plate — the fleet's one loading shape (same gradient and speed as
@@ -1407,8 +1625,8 @@
 }
 
 .avatar-ph {
-  width: 44px;
-  height: 44px;
+  width: 60px;
+  height: 60px;
   color: var(--text-4);
   opacity: 0.7;
 }
@@ -1434,7 +1652,8 @@
   border-radius: 999px;
   background: rgba(0, 0, 0, 0.55);
   color: #fff;
-  font-size: 14px;
+  font-size: 0.9375rem;
+  line-height: 1.25rem;
   font-weight: 500;
   transition: background 150ms ease;
 }
@@ -1467,7 +1686,8 @@
 .avatar-cap {
   margin: 0;
   text-align: center;
-  font-size: 14px;
+  font-size: 0.9375rem;
+  line-height: 1.25rem;
   font-weight: 600;
   color: var(--text-2);
 }
@@ -1475,7 +1695,8 @@
 .avatar-cap span {
   display: block;
   margin-top: 2px;
-  font-size: 12px;
+  font-size: 0.75rem;
+  line-height: 1rem;
   font-weight: 400;
   color: var(--text-4);
 }
@@ -1494,7 +1715,8 @@
   padding: 14px 16px;
   cursor: pointer;
   list-style: none;
-  font-size: 14px;
+  font-size: 0.9375rem;
+  line-height: 1.25rem;
   font-weight: 600;
   color: var(--text-2);
 }
@@ -1505,7 +1727,8 @@
 
 .work-box summary em {
   margin-left: 8px;
-  font-size: 12px;
+  font-size: 0.75rem;
+  line-height: 1rem;
   font-style: normal;
   font-weight: 400;
   color: var(--text-4);
@@ -1563,7 +1786,8 @@
   background: var(--field);
   color: var(--fg);
   font: inherit;
-  font-size: 15px;
+  font-size: 0.9375rem;
+  line-height: 1.25rem;
   cursor: pointer;
   outline: none;
   transition: border-color 150ms ease, background-color 150ms ease;
@@ -1607,7 +1831,8 @@
 
   .dob-cell select {
     height: 46px;
-    font-size: 14px;
+    font-size: 0.9375rem;
+  line-height: 1.25rem;
     padding: 0 28px 0 12px;
   }
 }
@@ -1647,7 +1872,8 @@
   box-shadow: var(--shadow-pop);
   backdrop-filter: blur(18px) saturate(140%);
   -webkit-backdrop-filter: blur(18px) saturate(140%);
-  font-size: 14px;
+  font-size: 0.9375rem;
+  line-height: 1.25rem;
   color: var(--fg);
   will-change: transform, opacity;
   animation: toast-in 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
@@ -1702,8 +1928,8 @@
   box-shadow: var(--shadow-pop);
   backdrop-filter: blur(18px) saturate(140%);
   -webkit-backdrop-filter: blur(18px) saturate(140%);
-  font-size: 14px;
-  line-height: 1.45;
+  font-size: 0.9375rem;
+  line-height: 1.25rem;
   color: var(--fg);
   animation: toast-in 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
@@ -1834,7 +2060,7 @@ input[type="number"]::-webkit-inner-spin-button {
 }
 
 .sheet-panel {
-  animation: sheet-in 340ms cubic-bezier(0.32, 0.72, 0, 1) both;
+  animation: sheet-in 320ms var(--ease-spring) both;
 }
 
 .sheet-panel.is-closing {
