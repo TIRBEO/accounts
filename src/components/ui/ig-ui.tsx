@@ -63,7 +63,7 @@ export function AuthCardSkeleton() {
       <div className="login-form space-y-3">
         <Skeleton className="h-12 rounded-lg" />
         <Skeleton className="h-12 rounded-lg" />
-        <Skeleton className="mt-1 h-[42px] rounded-full" />
+        <Skeleton className="mt-1 h-11 rounded-lg" />
       </div>
     </div>
   );
@@ -193,10 +193,10 @@ export function FormNotice({ notice }: { notice?: { msg: string; tone: 'error' |
 /* `field-shell` carries the premium treatment (fill, inner highlight, focus
    glow) in index.css; the utilities here keep layout and type local. */
 const FIELD_LINE =
-  'w-full field-shell rounded-xl border border-border bg-input px-4 text-body text-fg ' +
-  'transition-[border-color,background-color,box-shadow] duration-150 ' +
+  'w-full field-shell rounded-[6px] border border-border bg-input px-3.5 text-body text-fg ' +
+  'transition-[border-color,background-color] duration-150 ' +
   'placeholder:text-placeholder hover:border-border-strong hover:bg-field-hover ' +
-  'focus:border-accent focus:bg-field-focus';
+  'focus:border-border-strong focus:bg-field-focus';
 
 export const Field = React.forwardRef<HTMLInputElement, {
   label?: string;
@@ -587,7 +587,7 @@ export function Segmented<T extends string>({
   className?: string;
 }) {
   return (
-    <div role="radiogroup" aria-label={label} className={cn('flex gap-1 rounded-xl border border-border bg-surface-2 p-1', className)}>
+    <div role="radiogroup" aria-label={label}      className={cn('flex gap-1 rounded-lg border border-border bg-surface-2 p-1', className)}>
       {options.map((o) => {
         const active = o.value === value;
         return (

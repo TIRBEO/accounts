@@ -15,59 +15,59 @@
   color-scheme: dark;
 
   /* Canonical landing tokens — Threads×Apple monochrome. */
-  --bg: #1c1c1e;
-  --card: #2a2a2d;
-  --surface: #2a2a2d;
-  --surface-2: #333337;
-  --surface-3: #3d3d42;
+  --bg: #141414;
+  --card: #1c1c1c;
+  --surface: #1c1c1c;
+  --surface-2: #232323;
+  --surface-3: #2b2b2b;
   --fg: #f5f5f5;
-  --muted: #a1a1a6;
-  --link: #78a6ff;
-  --text-2: #d6d6db;
-  --text-3: #a1a1a6;
-  --text-4: #77777d;
-  --placeholder: #77777d;
-  --border: #333337;
-  --border-strong: #45454a;
-  --divider: #333337;
-  --hover: #333337;
-  --accent: #0064E0;
-  --accent-hover: #0a5ac9;
-  --accent-press: #084fb0;
-  --accent-text: #0064E0;
+  --muted: #a8a8a8;
+  --link: #5cb8ff;
+  --text-2: #f5f5f5;
+  --text-3: #a8a8a8;
+  --text-4: #8e8e8e;
+  --placeholder: #8e8e8e;
+  --border: #2f2f2f;
+  --border-strong: #3d3d3d;
+  --divider: #2f2f2f;
+  --hover: #282828;
+  --accent: #0095f6;
+  --accent-hover: #1877f2;
+  --accent-press: #1877f2;
+  --accent-text: #5cb8ff;
   --accent-fg: #ffffff;
   /* Filled-button plate: Instagram blue with a white label. */
-  --accent-solid: #0064E0;
+  --accent-solid: #0064e0;
   --accent-solid-hover: #0a5ac9;
-  --danger: #ff5a60;
-  --danger-text: #ff5a60;
-  --success: #42b875;
-  --warn: #e6b65c;
+  --danger: #ed4956;
+  --danger-text: #ff6b75;
+  --success: #1cd14f;
+  --warn: #ffd60a;
   --stack-sans: -apple-system, BlinkMacSystemFont, ui-sans-serif, system-ui, "Segoe UI", Roboto,
     Helvetica, Arial, sans-serif;
   --stack-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
     "Liberation Mono", monospace;
-  --scrim: rgb(0 0 0 / 62%);
-  --field: #333337;
-  --fill: rgba(120, 120, 128, 0.24);
-  --fill-hover: rgba(120, 120, 128, 0.34);
-  --fill-press: rgba(120, 120, 128, 0.42);
-  --hairline: #333337;
-  --glass: rgba(28, 28, 30, 0.85);
-  --glass-2: rgba(28, 28, 30, 0.94);
-  --glass-3: #2a2a2d;
-  --ambient: rgba(255, 255, 255, 0.05);
-  --faint: rgba(255, 255, 255, 0.06);
+  --scrim: rgb(0 0 0 / 65%);
+  --field: #1c1c1c;
+  --fill: #282828;
+  --fill-hover: #333333;
+  --fill-press: #3d3d3d;
+  --hairline: #2f2f2f;
+  --glass: rgba(20, 20, 20, 0.85);
+  --glass-2: rgba(20, 20, 20, 0.92);
+  --glass-3: #1c1c1c;
+  --ambient: rgba(255, 255, 255, 0.04);
+  --faint: rgba(255, 255, 255, 0.05);
 
   /* Accounts-only tokens */
-  --surface-hover: #3d3d42;
-  --field-focus: #3d3d42;
-  --field-hover: #3d3d42;
-  --autofill-fill: #333337;
-  --border-hover: #45454a;
-  --track: #333337;
-  --accent-soft: rgba(245, 245, 245, 0.16);
-  --accent-soft-ring: rgba(245, 245, 245, 0.28);
+  --surface-hover: #333333;
+  --field-focus: #2a2a2a;
+  --field-hover: #282828;
+  --autofill-fill: #282828;
+  --border-hover: #444444;
+  --track: #3d3d3d;
+  --accent-soft: rgba(0, 149, 246, 0.15);
+  --accent-soft-ring: rgba(0, 149, 246, 0.35);
   --ig: #f5f5f5;
   --ig-hover: #ffffff;
   --ig-press: #dcdce0;
@@ -75,29 +75,37 @@
   --accent-2: #f5f5f5;
   --accent-2-hover: #ffffff;
   --accent-2-press: #dcdce0;
-  --success-text: #42b875;
-  --warn-text: #e6b65c;
+  --success-text: #1cd14f;
+  --warn-text: #ffd60a;
   --ring: var(--accent);
-  --focus-ring: #0095F6;
+  --focus-ring: #0095f6;
   --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-exit: cubic-bezier(0.32, 0, 0.67, 0);
   --ink: #ffffff;
-  --ink-fg: #101010;
-  --btn-line: #333337;
-  --btn-line-hover: #45454a;
+  --ink-fg: #000000;
+  --btn-line: #3d3d3d;
+  --btn-line-hover: #4d4d4d;
   --btn-disabled-bg: rgba(255, 255, 255, 0.12);
   --btn-disabled-fg: rgba(255, 255, 255, 0.45);
+  /* Instagram's button language: flat fills, 8px corners, no glow. */
+  --ig-btn: #0095f6;
+  --ig-btn-hover: #1877f2;
+  --ig-btn-press: #1877f2;
+  --ig-btn-fg: #ffffff;
+  --ig-btn-2: #363636;
+  --ig-btn-2-hover: #2b2b2b;
+  --ig-btn-2-fg: #f5f5f5;
 
   /* Premium layer — flat charcoal plate (no hue), neutral focus ring. */
-  --plate: linear-gradient(180deg, #333337 0%, #2a2a2d 100%);
-  --plate-edge: inset 0 1px 0 rgba(255, 255, 255, 0.06);
-  --glow-a: radial-gradient(720px 380px at 50% -10%, rgba(245, 245, 245, 0.05), transparent 70%);
-  --glow-b: radial-gradient(1000px 560px at 88% 112%, rgba(245, 245, 245, 0.03), transparent 65%);
-  --accent-glow: rgba(245, 245, 245, 0.25);
-  --btn-primary-bg: #0064E0;
-  --btn-primary-bg-hover: #0a5ac9;
-  --focus-glow: 0 0 0 3px rgba(245, 245, 245, 0.22);
-  --press-shade: rgba(0, 0, 0, 0.3);
+  --plate: #1c1c1c;
+  --plate-edge: 0 0 0 0 rgba(0, 0, 0, 0);
+  --glow-a: none;
+  --glow-b: none;
+  --accent-glow: rgba(0, 149, 246, 0.35);
+  --btn-primary-bg: #0095f6;
+  --btn-primary-bg-hover: #1877f2;
+  --focus-glow: 0 0 0 0 rgba(0, 149, 246, 0);
+  --press-shade: rgba(0, 0, 0, 0.28);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 
   /* shadcn-style aliases */
@@ -122,81 +130,88 @@
 :root[data-theme="light"] {
   color-scheme: light;
 
-  --bg: #ffffff;
-  --card: #f5f5f5;
-  --surface: #f5f5f5;
-  --surface-2: #ffffff;
-  --surface-3: #ebebeb;
-  --fg: #111111;
-  --muted: #777777;
-  --link: #3267c8;
-  --text-2: #3a3a3d;
-  --text-3: #777777;
-  --text-4: #999999;
-  --placeholder: #999999;
-  --border: #e8e8e8;
-  --border-strong: #dcdcdc;
-  --divider: #e8e8e8;
-  --hover: #f0f0f0;
-  --accent: #0064E0;
-  --accent-hover: #0a5ac9;
-  --accent-press: #084fb0;
-  --accent-text: #0064E0;
+  --bg: #fafafa;
+  --card: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #fafafa;
+  --surface-3: #efefef;
+  --fg: #262626;
+  --muted: #6e6e6e;
+  --link: #0064c8;
+  --text-2: #262626;
+  --text-3: #6e6e6e;
+  --text-4: #8e8e8e;
+  --placeholder: #757575;
+  --border: #dbdbdb;
+  --border-strong: #c7c7c7;
+  --divider: #dbdbdb;
+  --hover: #efefef;
+  --accent: #0095f6;
+  --accent-hover: #1877f2;
+  --accent-press: #1877f2;
+  --accent-text: #0064c8;
   --accent-fg: #ffffff;
-  --accent-solid: #0064E0;
+  --accent-solid: #0064e0;
   --accent-solid-hover: #0a5ac9;
-  --danger: #d9363e;
-  --danger-text: #d9363e;
-  --success: #248a52;
-  --warn: #b7791f;
-  --scrim: rgb(18 19 22 / 45%);
+  --danger: #ed4956;
+  --danger-text: #c0262d;
+  --success: #177a4f;
+  --warn: #8f5c0d;
+  --scrim: rgb(0 0 0 / 40%);
   --field: #ffffff;
-  --fill: rgba(120, 120, 128, 0.16);
-  --fill-hover: rgba(120, 120, 128, 0.24);
-  --fill-press: rgba(120, 120, 128, 0.32);
-  --hairline: #e8e8e8;
-  --glass: rgba(255, 255, 255, 0.86);
-  --glass-2: rgba(255, 255, 255, 0.95);
+  --fill: #efefef;
+  --fill-hover: #dbdbdb;
+  --fill-press: #c7c7c7;
+  --hairline: #dbdbdb;
+  --glass: rgba(255, 255, 255, 0.9);
+  --glass-2: rgba(255, 255, 255, 0.96);
   --glass-3: #ffffff;
-  --ambient: rgba(18, 19, 22, 0.04);
-  --faint: rgba(18, 19, 22, 0.05);
+  --ambient: rgba(0, 0, 0, 0.04);
+  --faint: rgba(0, 0, 0, 0.05);
 
   --surface-hover: #f0f0f0;
-  --field-focus: #fafafa;
-  --field-hover: #f5f5f5;
-  --autofill-fill: #f5f5f5;
+  --field-focus: #f5f5f5;
+  --field-hover: #fafafa;
+  --autofill-fill: #fafafa;
   --border-hover: #dcdcdc;
-  --track: rgba(120, 120, 128, 0.24);
-  --accent-soft: rgba(17, 17, 17, 0.08);
-  --accent-soft-ring: rgba(17, 17, 17, 0.18);
+  --track: #dbdbdb;
+  --accent-soft: rgba(0, 149, 246, 0.10);
+  --accent-soft-ring: rgba(0, 149, 246, 0.28);
   --ig: #111111;
   --ig-hover: #000000;
   --ig-press: #2b2b2b;
   --btn-label: rgba(255, 255, 255, 0.9);
-  --accent-2: #111111;
+  --accent-2: #262626;
   --accent-2-hover: #000000;
-  --accent-2-press: #2b2b2b;
-  --success-text: #248a52;
-  --warn-text: #b7791f;
+  --accent-2-press: #3a3a3a;
+  --success-text: #177a4f;
+  --warn-text: #8f5c0d;
   --ring: var(--accent);
-  --focus-ring: #0095F6;
-  --ink: #111111;
+  --focus-ring: #0095f6;
+  --ink: #262626;
   --ink-fg: #ffffff;
-  --btn-line: #e8e8e8;
-  --btn-line-hover: #dcdcdc;
-  --btn-disabled-bg: rgba(18, 19, 22, 0.08);
-  --btn-disabled-fg: rgba(18, 19, 22, 0.42);
+  --btn-line: #dbdbdb;
+  --btn-line-hover: #c7c7c7;
+  --btn-disabled-bg: rgba(0, 0, 0, 0.08);
+  --btn-disabled-fg: rgba(0, 0, 0, 0.4);
+  --ig-btn: #0095f6;
+  --ig-btn-hover: #1877f2;
+  --ig-btn-press: #1877f2;
+  --ig-btn-fg: #ffffff;
+  --ig-btn-2: #efefef;
+  --ig-btn-2-hover: #dbdbdb;
+  --ig-btn-2-fg: #262626;
 
   /* Premium layer — plates stay white here; the lift comes from shadow. */
-  --plate: linear-gradient(180deg, #ffffff 0%, #fbfbfe 100%);
-  --plate-edge: inset 0 1px 0 rgba(255, 255, 255, 0.9);
-  --glow-a: radial-gradient(720px 380px at 50% -10%, rgba(17, 17, 17, 0.03), transparent 70%);
-  --glow-b: radial-gradient(1000px 560px at 88% 112%, rgba(17, 17, 17, 0.02), transparent 65%);
-  --accent-glow: rgba(17, 17, 17, 0.18);
-  --btn-primary-bg: #0064E0;
-  --btn-primary-bg-hover: #0a5ac9;
-  --focus-glow: 0 0 0 3px rgba(17, 17, 17, 0.16);
-  --press-shade: rgba(18, 19, 22, 0.08);
+  --plate: #ffffff;
+  --plate-edge: 0 0 0 0 rgba(0, 0, 0, 0);
+  --glow-a: none;
+  --glow-b: none;
+  --accent-glow: rgba(0, 149, 246, 0.28);
+  --btn-primary-bg: #0095f6;
+  --btn-primary-bg-hover: #1877f2;
+  --focus-glow: 0 0 0 0 rgba(0, 149, 246, 0);
+  --press-shade: rgba(0, 0, 0, 0.06);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 
   --background: var(--bg);
@@ -305,29 +320,54 @@
   --radius-xl: 17px;
   --radius-2xl: 20px;
 
-  /* ── Dynamic Type (HIG iOS Large default) — shared with @tirbeo/design-tokens
-     src/dynamic-type.css. Keep the two files in step when either changes. */
-  --text-display: 2.125rem; /* Large Title 34/41 */
-  --text-display--line-height: 2.5625rem;
-  --text-title2: 1.375rem; /* Title 2 22/28 */
-  --text-title2--line-height: 1.75rem;
-  --text-title3: 1.25rem; /* Title 3 20/25 */
+  /* ── Tirbeo Type System ──────────────────────────────────────────
+     One scale for every surface. Canonical source:
+     packages/design-tokens/src/typography.css — keep this copy in step. */
+  --text-nano: 0.5625rem; /* 9/12 */
+  --text-nano--line-height: 0.75rem;
+  --text-caption2: 0.6875rem; /* 11/14 */
+  --text-caption2--line-height: 0.875rem;
+  --text-caption1: 0.75rem; /* 12/16 */
+  --text-caption1--line-height: 1rem;
+  --text-footnote: 0.8125rem; /* 13/18 */
+  --text-footnote--line-height: 1.125rem;
+  --text-small: 0.875rem; /* 14/20 */
+  --text-small--line-height: 1.25rem;
+  --text-subhead: 0.9375rem; /* 15/20 */
+  --text-subhead--line-height: 1.25rem;
+  --text-callout: 1rem; /* 16/21 */
+  --text-callout--line-height: 1.3125rem;
+  --text-body: 1.0625rem; /* 17/22 */
+  --text-body--line-height: 1.375rem;
+  --text-lead: 1.125rem; /* 18/24 */
+  --text-lead--line-height: 1.5rem;
+  --text-subtitle: 1.1875rem; /* 19/25 */
+  --text-subtitle--line-height: 1.5625rem;
+  --text-title3: 1.25rem; /* 20/25 */
   --text-title3--line-height: 1.5625rem;
-  --text-headline: 1.0625rem; /* Headline 17/22 semibold */
+  --text-title2: 1.375rem; /* 22/28 */
+  --text-title2--line-height: 1.75rem;
+  --text-title1: 1.625rem; /* 26/32 */
+  --text-title1--line-height: 2rem;
+  --text-large: 1.875rem; /* 30/37 */
+  --text-large--line-height: 2.3125rem;
+  --text-display: 2.125rem; /* 34/41 */
+  --text-display--line-height: 2.5625rem;
+  --text-hero: 5rem; /* 80/1 */
+  --text-hero--line-height: 1;
+  --text-headline: 1.0625rem; /* 17/22 semibold */
   --text-headline--line-height: 1.375rem;
   --text-headline--font-weight: 600;
-  --text-body: 1.0625rem; /* Body 17/22 — the platform default */
-  --text-body--line-height: 1.375rem;
-  --text-callout: 1rem; /* Callout 16/21 */
-  --text-callout--line-height: 1.3125rem;
-  --text-subhead: 0.9375rem; /* Subheadline 15/20 */
-  --text-subhead--line-height: 1.25rem;
-  --text-footnote: 0.8125rem; /* Footnote 13/18 */
-  --text-footnote--line-height: 1.125rem;
-  --text-caption1: 0.75rem; /* Caption 1 12/16 */
-  --text-caption1--line-height: 1rem;
-  --text-caption2: 0.6875rem; /* Caption 2 11/13 — the iOS minimum */
-  --text-caption2--line-height: 0.8125rem;
+  --text-page: 1.375rem; /* 22/28 */
+  --text-page--line-height: 1.75rem;
+  --text-section: 1.25rem; /* 20/25 */
+  --text-section--line-height: 1.5625rem;
+  --text-compact: 0.9375rem; /* 15/20 */
+  --text-compact--line-height: 1.25rem;
+  --text-label: 0.8125rem; /* 13/18 */
+  --text-label--line-height: 1.125rem;
+  --text-caption: 0.75rem; /* 12/16 */
+  --text-caption--line-height: 1rem;
 
   --animate-fade-in: fade-in 180ms ease-out both;
 }
@@ -513,7 +553,7 @@
 
 .site-brand {
   border-radius: 8px;
-  font-size: 1.125rem;
+  font-size: var(--text-lead);
   line-height: 1.4375rem;
   font-weight: 600;
   letter-spacing: -0.015em;
@@ -550,7 +590,7 @@
   gap: 12px;
   max-width: 72rem;
   margin: 0 auto;
-  font-size: 0.9375rem;
+  font-size: var(--text-subhead);
   line-height: 1.25rem;
   color: var(--text-3);
 }
@@ -605,7 +645,7 @@
   width: 32px;
   height: 32px;
   border: 0;
-  border-radius: 999px;
+  border-radius: 8px;
   background: transparent;
   color: var(--text-4);
   transition: background-color 150ms ease, color 150ms ease, transform 150ms var(--ease-spring);
@@ -665,7 +705,7 @@
   display: block;
   width: 1em;
   height: 1em;
-  font-size: 17px;
+  font-size: var(--text-body);
 }
 
 .pw-toggle-glyphs > svg {
@@ -713,16 +753,15 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  /* One scale across the fleet (social/myprofile): a 42px pill. */
-  min-height: 42px;
+  /* Instagram's button: a rectangle with an 8px corner, flat fill. */
+  min-height: 44px;
   padding: 0 18px;
   border: 0;
-  border-radius: 999px;
+  border-radius: 8px;
   font: inherit;
-  font-size: 15px;
+  font-size: var(--text-small);
   line-height: 1.25rem;
   font-weight: 600;
-  letter-spacing: -0.01em;
   white-space: nowrap;
   text-decoration: none;
   cursor: pointer;
@@ -735,17 +774,17 @@
 .btn-sm {
   min-height: 36px;
   padding: 0 14px;
-  font-size: 13px;
+  font-size: var(--text-footnote);
 }
 
 .btn-xs {
   min-height: 32px;
   padding: 0 12px;
-  font-size: 13px;
+  font-size: var(--text-footnote);
 }
 
-.btn:active {
-  transform: scale(0.97);
+.btn:active:not(:disabled) {
+  opacity: 0.7;
 }
 
 .btn:disabled,
@@ -757,9 +796,9 @@
    plate and the label. Half-transparent blue reads as "loading", not "off". */
 .btn-primary:disabled,
 .btn-primary[aria-disabled="true"] {
-  background: var(--accent-solid);
-  color: var(--accent-fg);
-  opacity: 0.35;
+  background: var(--ig-btn);
+  color: var(--ig-btn-fg);
+  opacity: 0.3;
 }
 
 .btn-secondary:disabled,
@@ -775,22 +814,32 @@
 }
 
 .btn-primary {
-  background: var(--accent-solid);
-  color: var(--accent-fg);
+  background: var(--ig-btn);
+  color: var(--ig-btn-fg);
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: var(--accent-solid-hover);
+  background: var(--ig-btn-hover);
+}
+
+.btn-primary:active:not(:disabled) {
+  background: var(--ig-btn-press);
+  opacity: 0.7;
 }
 
 .btn-secondary {
-  background: var(--fill);
+  background: var(--ig-btn-2);
   border: 0;
-  color: var(--fg);
+  color: var(--ig-btn-2-fg);
 }
 
 .btn-secondary:hover {
-  background: var(--fill-hover);
+  background: var(--ig-btn-2-hover);
+}
+
+.btn-secondary:active:not(:disabled) {
+  background: var(--ig-btn-2-hover);
+  opacity: 0.7;
 }
 
 .btn-quiet {
@@ -807,26 +856,27 @@
   width: 100%;
 }
 
-/* Field chrome — translucent plate with a top highlight; focus adds the
-   accent border plus a soft glow ring instead of a hard outline. */
+/* Field chrome — Instagram's input: flat plate, no inner highlight, and focus
+   only darkens the hairline. No accent border, no glow ring. */
 .field-shell {
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  box-shadow: none;
 }
 
 .field-shell:focus-visible,
 .field-shell:focus {
   outline: none;
-  border-color: var(--accent);
-  box-shadow: var(--focus-glow), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  border-color: var(--border-strong);
+  box-shadow: none;
 }
 
 :root[data-theme="light"] .field-shell {
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 1px 2px rgb(16 24 40 / 5%);
+  box-shadow: none;
 }
 
 :root[data-theme="light"] .field-shell:focus,
 :root[data-theme="light"] .field-shell:focus-visible {
-  box-shadow: var(--focus-glow), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  border-color: var(--border-strong);
+  box-shadow: none;
 }
 
 /* ═══════════════════════════════════════════════════════════════════════
@@ -834,18 +884,18 @@
    ═══════════════════════════════════════════════════════════════════════ */
 
 .tb-heading {
-  font-size: clamp(30px, 1vw + 26px, 36px);
-  font-weight: 700;
-  line-height: 1.12;
-  letter-spacing: -0.03em;
+  font-size: clamp(24px, 0.8vw + 20px, 28px);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
   color: var(--fg);
   text-align: center;
   text-wrap: balance;
 }
 
 .tb-sub {
-  font-size: 0.9375rem;
-  line-height: 1.25rem;
+  font-size: var(--text-small);
+  line-height: 1.45;
   color: var(--text-3);
   text-align: center;
   text-wrap: balance;
@@ -861,7 +911,7 @@
 .tb-lede {
   margin: 0;
   text-align: center;
-  font-size: 0.9375rem;
+  font-size: var(--text-subhead);
   line-height: 1.25rem;
   color: var(--text-3);
 }
@@ -874,7 +924,7 @@
 .tb-label {
   display: block;
   margin-bottom: 8px;
-  font-size: 0.9375rem;
+  font-size: var(--text-subhead);
   line-height: 1.25rem;
   font-weight: 500;
   color: var(--text-2);
@@ -899,7 +949,7 @@
   border: 0;
   background: none;
   font: inherit;
-  font-size: 0.8125rem;
+  font-size: var(--text-footnote);
   line-height: 1.125rem;
   font-weight: 500;
   color: var(--text-3);
@@ -918,7 +968,7 @@
 
 .tb-hint {
   margin-top: 6px;
-  font-size: 0.75rem;
+  font-size: var(--text-caption1);
   line-height: 1rem;
   color: var(--text-4);
 }
@@ -958,9 +1008,11 @@
   width: min(460px, 100%);
   margin: auto;
   padding: 0;
-  font-size: 0.9375rem;
+  font-size: var(--text-subhead);
   line-height: 1.25rem;
   text-align: left;
+  border-radius: 8px;
+  box-shadow: none;
 }
 
 .login-card[data-wide="true"] {
@@ -979,7 +1031,7 @@
 
 .login-kicker {
   margin: 0 0 8px;
-  font-size: 0.75rem;
+  font-size: var(--text-caption1);
   line-height: 1rem;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -1000,7 +1052,7 @@
 .login-sub {
   margin-top: 10px;
   max-width: 38ch;
-  font-size: 0.9375rem;
+  font-size: var(--text-subhead);
   line-height: 1.25rem;
   color: var(--text-3);
 }
@@ -1009,7 +1061,7 @@
   margin-top: 28px;
   padding-top: 22px;
   border-top: 1px solid var(--divider);
-  font-size: 0.8125rem;
+  font-size: var(--text-footnote);
   line-height: 1.125rem;
   text-align: center;
   color: var(--text-3);
@@ -1030,7 +1082,7 @@
 .login-card input,
 .login-card select,
 .login-card textarea {
-  font-size: 1rem;
+  font-size: var(--text-callout);
   line-height: 1.3125rem;
   transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
 }
@@ -1102,7 +1154,7 @@
   border: 0;
   background: transparent;
   font-family: inherit;
-  font-size: 0.8125rem;
+  font-size: var(--text-footnote);
   line-height: 1.125rem;
   font-weight: 600;
   color: var(--text-3);
@@ -1126,7 +1178,7 @@
    renders as a field hint, so it is read out with the input it describes. */
 .field-note-danger {
   display: inline-block;
-  font-size: 0.8125rem;
+  font-size: var(--text-footnote);
   line-height: 1.125rem;
   font-weight: 600;
   color: var(--danger-text);
@@ -1152,7 +1204,7 @@
 .form-notice {
   margin-top: -4px;
   text-align: center;
-  font-size: 0.9375rem;
+  font-size: var(--text-subhead);
   line-height: 1.25rem;
   font-weight: 500;
   animation: fade-in 180ms var(--ease-enter) both;
@@ -1185,7 +1237,7 @@
   border: 0;
   background: none;
   font: inherit;
-  font-size: 0.9375rem;
+  font-size: var(--text-subhead);
   line-height: 1.25rem;
   font-weight: 500;
   color: var(--text-3);
@@ -1214,15 +1266,15 @@
   max-width: 100%;
   overflow-wrap: anywhere;
   color: var(--fg);
-  font-size: 1.0625rem;
+  font-size: var(--text-body);
   line-height: 1.375rem;
   font-weight: 600;
 }
 
 .otp-box {
   height: 58px;
-  border-radius: 14px;
-  font-size: 1.5rem;
+  border-radius: 6px;
+  font-size: var(--text-title1);
   line-height: 1.875rem;
 }
 
@@ -1303,7 +1355,7 @@
   place-items: center;
   width: 36px;
   height: 36px;
-  border-radius: 10px;
+  border-radius: 8px;
   border: 1px solid var(--border);
   background: var(--field);
   color: var(--text-3);
@@ -1321,7 +1373,7 @@
 
 .mwo-line-label {
   display: block;
-  font-size: 0.9375rem;
+  font-size: var(--text-subhead);
   line-height: 1.25rem;
   font-weight: 600;
   color: var(--fg);
@@ -1330,14 +1382,14 @@
 .mwo-line-sub {
   display: block;
   margin-top: 3px;
-  font-size: 0.8125rem;
+  font-size: var(--text-footnote);
   line-height: 1.125rem;
   color: var(--text-4);
 }
 
 .mwo-line-action {
   flex: none;
-  font-size: 0.8125rem;
+  font-size: var(--text-footnote);
   line-height: 1.125rem;
   font-weight: 600;
   color: var(--accent-text);
@@ -1373,10 +1425,10 @@
   min-height: 42px;
   padding: 0 14px;
   border: 0;
-  border-radius: 999px;
-  background: var(--fill);
-  color: var(--fg);
-  font-size: 0.9375rem;
+  border-radius: 8px;
+  background: var(--ig-btn-2);
+  color: var(--ig-btn-2-fg);
+  font-size: var(--text-subhead);
   line-height: 1.25rem;
   font-weight: 600;
   letter-spacing: -0.01em;
@@ -1430,7 +1482,7 @@
 }
 
 .or-divider span:not([aria-hidden]) {
-  font-size: 0.75rem;
+  font-size: var(--text-caption1);
   line-height: 1rem;
   font-weight: 500;
   letter-spacing: 0.01em;
@@ -1479,7 +1531,7 @@
   border: 1px solid var(--border-strong);
   border-radius: 999px;
   background: var(--field);
-  font-size: 0.9375rem;
+  font-size: var(--text-subhead);
   line-height: 1.25rem;
   color: var(--text-2);
   text-align: left;
@@ -1502,7 +1554,7 @@
   align-items: center;
   justify-content: center;
   gap: 12px;
-  font-size: 0.9375rem;
+  font-size: var(--text-subhead);
   line-height: 1.25rem;
   color: var(--text-4);
 }
@@ -1539,7 +1591,7 @@
   flex: none;
   min-width: 6em;
   margin-left: 4px;
-  font-size: 0.8125rem;
+  font-size: var(--text-footnote);
   line-height: 1.125rem;
   text-align: right;
   white-space: nowrap;
@@ -1666,7 +1718,7 @@
   border-radius: 999px;
   background: rgba(0, 0, 0, 0.55);
   color: #fff;
-  font-size: 0.9375rem;
+  font-size: var(--text-subhead);
   line-height: 1.25rem;
   font-weight: 500;
   transition: background 150ms ease;
@@ -1700,7 +1752,7 @@
 .avatar-cap {
   margin: 0;
   text-align: center;
-  font-size: 0.9375rem;
+  font-size: var(--text-subhead);
   line-height: 1.25rem;
   font-weight: 600;
   color: var(--text-2);
@@ -1709,7 +1761,7 @@
 .avatar-cap span {
   display: block;
   margin-top: 2px;
-  font-size: 0.75rem;
+  font-size: var(--text-caption1);
   line-height: 1rem;
   font-weight: 400;
   color: var(--text-4);
@@ -1717,7 +1769,7 @@
 
 .work-box {
   border: 1px solid var(--border);
-  border-radius: 14px;
+  border-radius: 6px;
   background: var(--ambient);
 }
 
@@ -1729,7 +1781,7 @@
   padding: 14px 16px;
   cursor: pointer;
   list-style: none;
-  font-size: 0.9375rem;
+  font-size: var(--text-subhead);
   line-height: 1.25rem;
   font-weight: 600;
   color: var(--text-2);
@@ -1741,7 +1793,7 @@
 
 .work-box summary em {
   margin-left: 8px;
-  font-size: 0.75rem;
+  font-size: var(--text-caption1);
   line-height: 1rem;
   font-style: normal;
   font-weight: 400;
@@ -1796,11 +1848,11 @@
   height: 48px;
   padding: 0 34px 0 14px;
   border: 1px solid var(--border);
-  border-radius: 14px;
+  border-radius: 6px;
   background: var(--field);
   color: var(--fg);
   font: inherit;
-  font-size: 0.9375rem;
+  font-size: var(--text-subhead);
   line-height: 1.25rem;
   cursor: pointer;
   outline: none;
@@ -1845,7 +1897,7 @@
 
   .dob-cell select {
     height: 46px;
-    font-size: 0.9375rem;
+    font-size: var(--text-subhead);
   line-height: 1.25rem;
     padding: 0 28px 0 12px;
   }
@@ -1880,15 +1932,13 @@
   align-items: center;
   gap: 9px;
   padding: 13px 18px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--glass-2);
-  box-shadow: var(--shadow-pop);
-  backdrop-filter: blur(18px) saturate(140%);
-  -webkit-backdrop-filter: blur(18px) saturate(140%);
-  font-size: 0.9375rem;
+  border: 0;
+  border-radius: 8px;
+  background: #262626;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 30%);
+  font-size: var(--text-subhead);
   line-height: 1.25rem;
-  color: var(--fg);
+  color: #ffffff;
   will-change: transform, opacity;
   animation: toast-in 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
@@ -1937,12 +1987,12 @@
   max-width: min(520px, calc(100vw - 32px));
   padding: 11px 16px;
   border: 1px solid var(--border);
-  border-radius: 18px;
+  border-radius: 6px;
   background: var(--glass-2);
   box-shadow: var(--shadow-pop);
   backdrop-filter: blur(18px) saturate(140%);
   -webkit-backdrop-filter: blur(18px) saturate(140%);
-  font-size: 0.9375rem;
+  font-size: var(--text-subhead);
   line-height: 1.25rem;
   color: var(--fg);
   animation: toast-in 240ms cubic-bezier(0.16, 1, 0.3, 1) both;

@@ -28,10 +28,6 @@ export const MagicLinkSentPage: React.FC<MagicLinkSentPageProps> = ({ email: ema
   const email = emailProp || params?.get('email') || '';
   const [ptr, setPtr] = useState(() => ptrProp || params?.get('ptr') || '');
   const [sending, setSending] = useState(false);
-  /* -1 until the server answers, so nothing renders a number we are not sure
-     of. The page is a confirmation, not a quota meter — it never blocks on
-     this. */
-  const [remaining, setRemaining] = useState(-1);
   const [sendError, setSendError] = useState('');
   /* One deadline, whatever set it: a send's own cooldown or a 429's server-side
      window reset. A second countdown state would only disagree with this one. */
@@ -47,8 +43,19 @@ export const MagicLinkSentPage: React.FC<MagicLinkSentPageProps> = ({ email: ema
     if (!email) return;
     try {
       const res = await getRemainingLimits(email, 'magic-link');
-      const rem = res.ok ? res.data?.remaining?.['magic-link'] : undefined;
-      if (rem) setRemaining(rem.remaining);
+      const info = res.ok ? res.data?.remaining?.['magic-link'] : undefined;
+      /* The window reset is the only fact that should disable the button. A
+         cached `remaining: 0` used to disable it forever, even after the
+         server window had reset — the page said "No sends left" until a full
+         reload. Deadlines are refetched, and the server remains the judge. */
+      const resetAt = info?.resetAt ?? 0;
+      if (info && info.remaining <= 0 && resetAt > Date.now()) {
+        setNow(Date.now());
+        setLockedUntil((prev) => Math.max(prev, resetAt));
+      } else {
+        // Never let a slow status read erase a fresher 429 deadline.
+        setLockedUntil((prev) => (prev > Date.now() ? prev : 0));
+      }
     } catch {
       /* Rate-limit info is a nicety. If it cannot be read, the page still works
          — resend stays enabled and the server is the one that decides. */
@@ -83,6 +90,14 @@ export const MagicLinkSentPage: React.FC<MagicLinkSentPageProps> = ({ email: ema
 
   const cooldown = Math.max(0, Math.ceil((lockedUntil - now) / 1000));
 
+  /* A rate-limit sentence is only true until its deadline. Leaving it on screen
+     after the window opened is what made the page look permanently blocked. */
+  useEffect(() => {
+    if (!lockedUntil || Date.now() < lockedUntil) return;
+    setSendError((prev) => (prev.startsWith('Too many') ? '' : prev));
+    void fetchRemaining();
+  }, [lockedUntil, now, fetchRemaining]);
+
   /* Starting a deadline also starts the clock it counts down against — setting
      only the deadline would render the first second from a stale `now`. */
   const lockUntil = (until: number) => {
@@ -93,12 +108,8 @@ export const MagicLinkSentPage: React.FC<MagicLinkSentPageProps> = ({ email: ema
   /* A missing ptr is not fatal: the server only demands one while a send flow
      is live for this address. Resend anyway — the reply (or a 403 notice)
      tells the truth. */
-  const resendLocked = cooldown > 0 || remaining === 0;
-  const resendLabel = cooldown > 0
-    ? `Resend in ${cooldown}s`
-    : remaining === 0
-      ? 'No sends left'
-      : 'Resend sign-in link';
+  const resendLocked = cooldown > 0;
+  const resendLabel = cooldown > 0 ? `Resend in ${cooldown}s` : 'Resend sign-in link';
 
   const handleResend = async () => {
     if (!email || resendLocked) return;
@@ -120,16 +131,16 @@ export const MagicLinkSentPage: React.FC<MagicLinkSentPageProps> = ({ email: ema
             }
           } catch {}
         }
-        setRemaining(v => (v > 0 ? v - 1 : v));
         lockUntil(Date.now() + COOLDOWN_SECONDS * 1000);
         setTimeout(() => { void fetchRemaining(); }, 600);
       } else if (res.status === 429) {
         const resetsAt = res.resetsAt || (res.retryAfterMs ? Date.now() + res.retryAfterMs : 0);
         const until = resetsAt || Date.now() + COOLDOWN_SECONDS * 1000;
         lockUntil(until);
+        const minutes = Math.max(1, Math.ceil(Math.max(0, until - Date.now()) / 60_000));
         setSendError(
           resetsAt
-            ? `Too many requests — you can try again at ${new Date(resetsAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}.`
+            ? `Too many sign-in links for this address — try again in ${minutes} min.`
             : res.error || `Please wait ${Math.ceil((until - Date.now()) / 1000)}s before requesting again.`,
         );
         setTimeout(() => { void fetchRemaining(); }, 600);

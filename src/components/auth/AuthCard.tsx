@@ -205,9 +205,10 @@ export const AuthCard: React.FC<AuthCardProps> = ({
   };
 
   /* An address with no account must not be able to reach the forgot/reset
-     flow. Returns false (and shows the inline error) only on a CONFIRMED
-     "no account" from the server; a failed check fails OPEN so a flaky
-     endpoint never locks out a real user. */
+     flow. Returns false (and shows the inline error) on a CONFIRMED "no
+     account", and also when the lookup itself could not answer: an
+     unverified address is not a real one, and letting it through is exactly
+     how a mistyped email used to land on the "code sent" screen. */
   const accountMissing = !!loginProfile && loginProfile.email === email && loginProfile.exists === false;
   const assertAccountExists = async (): Promise<boolean> => {
     if (validateEmail(email)) return true;
@@ -239,8 +240,19 @@ export const AuthCard: React.FC<AuthCardProps> = ({
       }
       return true;
     }
-    // Could not reach the server → fail OPEN, allow the normal flow.
-    return true;
+    /* The lookup could not answer — a 429, an outage, a dropped connection.
+       Refuse rather than pretend the address is real: the reset and
+       sign-in-code paths both deliver to an inbox, and "code sent" for an
+       address with no account is the one lie this screen must not tell.
+       Keep it a retryable, inline message so the address stays on screen. */
+    const message =
+      res.status === 429
+        ? res.error || 'Too many checks from this device. Please wait and try again.'
+        : res.error || 'We could not check that email. Please try again.';
+    setErrors({ email: message });
+    setTouched({ email: true });
+    haptic('error');
+    return false;
   };
 
   const handleSignupSubmit = async (e: React.FormEvent) => {
