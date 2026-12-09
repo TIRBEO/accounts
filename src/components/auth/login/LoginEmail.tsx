@@ -110,7 +110,7 @@ export const LoginEmail: React.FC<LoginEmailProps> = ({
         aria-label="Password"
         placeholder="Password"
         value={password}
-        onChange={(e) => setPassword(e.target.value)}
+        onChange={setPassword}
         onBlur={() => handleBlur("password")}
         autoComplete="current-password"
         shown={showPassword}

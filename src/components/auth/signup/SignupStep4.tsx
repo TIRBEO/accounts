@@ -56,7 +56,7 @@ export const SignupStep4: React.FC<SignupStep4Props> = ({
           shown={showPassword}
           onToggleShown={() => setShowPassword(!showPassword)}
           value={password}
-          onChange={(e) => setPassword(e.target.value)}
+          onChange={setPassword}
           onBlur={() => handleBlur('password')}
           placeholder="Create a strong password"
           autoComplete="new-password"
@@ -79,7 +79,7 @@ export const SignupStep4: React.FC<SignupStep4Props> = ({
         shown={showConfirm}
         onToggleShown={() => setShowConfirm(!showConfirm)}
         value={confirmPassword}
-        onChange={(e) => setConfirmPassword(e.target.value)}
+        onChange={setConfirmPassword}
         onBlur={() => handleBlur('confirmPassword')}
         placeholder="Confirm your password"
         autoComplete="new-password"
@@ -103,7 +103,7 @@ export const SignupStep4: React.FC<SignupStep4Props> = ({
         }
       />
       {touched.consentTerms && !consentTerms && (
-        <p role="alert" className="tb-lede tb-error">
+        <p role="alert" className="tb-hint tb-error text-center">
           You must accept the Terms of Service and Privacy Policy
         </p>
       )}

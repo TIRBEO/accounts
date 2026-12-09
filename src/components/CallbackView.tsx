@@ -196,7 +196,7 @@ export const CallbackView: React.FC<CallbackViewProps> = ({ onToast }) => {
                 {mergeMode === 'transfer' ? `This ${providerLabel} account is linked to another account. Transfer moves sign-in to your current account.` : `An existing account shares this email. Merging links ${providerLabel} sign-in to it.`}
               </p>
             </div>
-            {error && <p role="alert" className="mb-3 text-center text-callout text-danger-text">{error}</p>}
+            {error && <p role="alert" className="mb-3 text-center text-small text-danger-text">{error}</p>}
             <PrimaryButton type="button" onClick={handleMergeConfirm} disabled={merging} loading={merging}>
               {mergeMode === 'transfer' ? 'Transfer here' : 'Merge & continue'}
             </PrimaryButton>

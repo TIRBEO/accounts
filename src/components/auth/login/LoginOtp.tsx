@@ -42,15 +42,18 @@ export const LoginOtp: React.FC<LoginOtpProps> = ({
       </div>
 
       <div className="signup-fields">
+        {/* The sixth digit is the submit — the Verify button stays for the
+           reader who would rather press it, and for a retry. */}
         <OtpBoxes
           label="Email verification code"
           value={loginOtpCode}
           onChange={setLoginOtpCode}
           error={Boolean(showCodeError)}
+          autoSubmit={!isSubmitting}
         />
 
         {showCodeError && (
-          <p role="alert" className="tb-lede tb-error">{errors.loginOtpCode}</p>
+          <p role="alert" className="tb-hint tb-error text-center">{errors.loginOtpCode}</p>
         )}
 
         {/* The tap itself is the feedback: a send starts the 30s countdown, which

@@ -36,10 +36,11 @@ export const SignupStep3: React.FC<SignupStep3Props> = ({
         value={verificationCode}
         onChange={setVerificationCode}
         error={Boolean(showCodeError)}
+        autoSubmit={!isSubmitting}
       />
 
       {showCodeError && (
-        <p role="alert" className="tb-lede tb-error">{errors.verificationCode}</p>
+        <p role="alert" className="tb-hint tb-error text-center">{errors.verificationCode}</p>
       )}
 
       {/* One line: the way to get another code, and how many are left. */}

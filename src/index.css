@@ -40,7 +40,10 @@
   --accent-solid: #0064e0;
   --accent-solid-hover: #0a5ac9;
   --danger: #ed4956;
+  --danger-hover: #e04a50;
   --danger-text: #ff6b75;
+  /* The deletion clock: a deeper red than the general danger ink. */
+  --danger-deep: #d92d20;
   --success: #1cd14f;
   --warn: #ffd60a;
   --stack-sans: -apple-system, BlinkMacSystemFont, ui-sans-serif, system-ui, "Segoe UI", Roboto,
@@ -48,7 +51,7 @@
   --stack-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
     "Liberation Mono", monospace;
   --scrim: rgb(0 0 0 / 65%);
-  --field: #1c1c1c;
+  --field: #252525;
   --fill: #282828;
   --fill-hover: #333333;
   --fill-press: #3d3d3d;
@@ -58,6 +61,12 @@
   --glass-3: #1c1c1c;
   --ambient: rgba(255, 255, 255, 0.04);
   --faint: rgba(255, 255, 255, 0.05);
+  --rail: #141414;
+  --shadow-ambient: 0 1px 2px rgb(0 0 0 / 40%), 0 10px 26px -18px rgb(0 0 0 / 55%);
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 35%), 0 2px 6px -1px rgb(0 0 0 / 22%),
+    0 18px 44px -22px rgb(0 0 0 / 60%);
+  --shadow-pop: 0 1px 2px rgb(0 0 0 / 35%), 0 14px 40px -12px rgb(0 0 0 / 62%);
+  --shadow-sheet: 0 -24px 70px -14px rgb(0 0 0 / 70%);
 
   /* Accounts-only tokens */
   --surface-hover: #333333;
@@ -87,13 +96,17 @@
   --btn-line-hover: #4d4d4d;
   --btn-disabled-bg: rgba(255, 255, 255, 0.12);
   --btn-disabled-fg: rgba(255, 255, 255, 0.45);
-  /* Instagram's button language: flat fills, 8px corners, no glow. */
-  --ig-btn: #0095f6;
-  --ig-btn-hover: #1877f2;
-  --ig-btn-press: #1877f2;
+  /* Instagram's button language: flat fills, 8px corners, no glow. Values are
+     the same ones myprofile/app/globals.css ships, so a primary action is the
+     identical blue in both apps. */
+  --ig-btn: #0064e0;
+  --ig-btn-hover: #0a5ac9;
+  --ig-btn-press: #0052b3;
   --ig-btn-fg: #ffffff;
-  --ig-btn-2: #363636;
-  --ig-btn-2-hover: #2b2b2b;
+  --ig-btn-disabled: #123a66;
+  --ig-btn-disabled-fg: rgba(255, 255, 255, 0.58);
+  --ig-btn-2: #2a2a2a;
+  --ig-btn-2-hover: #333333;
   --ig-btn-2-fg: #f5f5f5;
 
   /* Premium layer — flat charcoal plate (no hue), neutral focus ring. */
@@ -130,7 +143,7 @@
 :root[data-theme="light"] {
   color-scheme: light;
 
-  --bg: #fafafa;
+  --bg: #f0f0f0;
   --card: #ffffff;
   --surface: #ffffff;
   --surface-2: #fafafa;
@@ -154,7 +167,9 @@
   --accent-solid: #0064e0;
   --accent-solid-hover: #0a5ac9;
   --danger: #ed4956;
+  --danger-hover: #bf2b32;
   --danger-text: #c0262d;
+  --danger-deep: #a10e17;
   --success: #177a4f;
   --warn: #8f5c0d;
   --scrim: rgb(0 0 0 / 40%);
@@ -168,6 +183,12 @@
   --glass-3: #ffffff;
   --ambient: rgba(0, 0, 0, 0.04);
   --faint: rgba(0, 0, 0, 0.05);
+  --rail: #ffffff;
+  --shadow-ambient: 0 1px 2px rgb(0 0 0 / 20%), 0 10px 26px -18px rgb(0 0 0 / 30%);
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 18%), 0 2px 6px -1px rgb(0 0 0 / 12%),
+    0 18px 44px -22px rgb(0 0 0 / 30%);
+  --shadow-pop: 0 1px 2px rgb(0 0 0 / 18%), 0 14px 40px -12px rgb(0 0 0 / 32%);
+  --shadow-sheet: 0 -24px 70px -14px rgb(0 0 0 / 45%);
 
   --surface-hover: #f0f0f0;
   --field-focus: #f5f5f5;
@@ -194,13 +215,15 @@
   --btn-line-hover: #c7c7c7;
   --btn-disabled-bg: rgba(0, 0, 0, 0.08);
   --btn-disabled-fg: rgba(0, 0, 0, 0.4);
-  --ig-btn: #0095f6;
-  --ig-btn-hover: #1877f2;
-  --ig-btn-press: #1877f2;
+  --ig-btn: #0064e0;
+  --ig-btn-hover: #0a5ac9;
+  --ig-btn-press: #0052b3;
   --ig-btn-fg: #ffffff;
-  --ig-btn-2: #efefef;
-  --ig-btn-2-hover: #dbdbdb;
-  --ig-btn-2-fg: #262626;
+  --ig-btn-disabled: #c7dbf7;
+  --ig-btn-disabled-fg: #5d7599;
+  --ig-btn-2: #ebebeb;
+  --ig-btn-2-hover: #e4e4e4;
+  --ig-btn-2-fg: #171717;
 
   /* Premium layer — plates stay white here; the lift comes from shadow. */
   --plate: #ffffff;
@@ -370,6 +393,11 @@
   --text-caption--line-height: 1rem;
 
   --animate-fade-in: fade-in 180ms ease-out both;
+  --animate-fade-out: fade-out 200ms ease-in both;
+  --animate-scale-in: scale-in 220ms cubic-bezier(0.32, 0.72, 0, 1) both;
+  --animate-scale-out: scale-out 200ms cubic-bezier(0.32, 0, 0.67, 0) both;
+  --animate-sheet-up: sheet-up 340ms cubic-bezier(0.32, 0.72, 0, 1) both;
+  --animate-sheet-down: sheet-down 280ms cubic-bezier(0.32, 0, 0.67, 0) both;
 }
 
 @layer base {
@@ -385,6 +413,14 @@
   html {
     background: var(--background);
     -webkit-text-size-adjust: 100%;
+    /* Reserving the scrollbar slot once lets an overlay lock scrolling without
+       the page sliding sideways when it does. */
+    scrollbar-gutter: stable;
+  }
+
+  html[data-scroll-lock] {
+    overflow: hidden;
+    scroll-behavior: auto;
   }
 
   body {
@@ -396,9 +432,20 @@
     font-family: var(--stack-sans);
     font-size: var(--text-body);
     line-height: var(--text-body--line-height);
+    font-optical-sizing: auto;
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
     overscroll-behavior-y: none;
+  }
+
+  /* One transition vocabulary for the whole product: a theme switch or an
+     accent change fades rather than snapping, on every surface alike. */
+  body,
+  body * {
+    transition-property: background-color, color, border-color, fill, stroke;
+    transition-duration: 160ms;
+    transition-timing-function: ease;
   }
 
   ::selection {
@@ -457,7 +504,7 @@
 /* ── Scrollbars ─────────────────────────────────────────────────────── */
 * {
   scrollbar-width: thin;
-  scrollbar-color: var(--border-strong) transparent;
+  scrollbar-color: var(--track) transparent;
 }
 
 ::-webkit-scrollbar {
@@ -466,7 +513,7 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--border-strong);
+  background: var(--track);
   border-radius: 999px;
 }
 
@@ -487,6 +534,24 @@
   display: none;
   width: 0;
   height: 0;
+}
+
+.scrollbar-thin {
+  scrollbar-width: thin;
+  scrollbar-color: var(--track) transparent;
+}
+
+.scrollbar-thin::-webkit-scrollbar {
+  width: 5px;
+}
+
+.scrollbar-thin::-webkit-scrollbar-thumb {
+  background: var(--track);
+  border-radius: 999px;
+}
+
+.scrollbar-thin::-webkit-scrollbar-track {
+  background: transparent;
 }
 
 /* ═══════════════════════════════════════════════════════════════════════
@@ -578,6 +643,7 @@
 }
 
 .site-footer {
+  margin-top: auto;
   border-top: 1px solid var(--border);
   padding: 24px 20px;
 }
@@ -675,7 +741,6 @@
 
 /* Close marks inside mounted panels draw themselves in — SF Symbols' draw-on,
    done with a clip wipe. */
-.sheet-panel .icon-btn > svg,
 .image-crop-editor-panel .icon-btn > svg {
   animation: symbol-draw 260ms var(--ease-enter) both;
 }
@@ -748,7 +813,6 @@
    inset highlight — a flat 10px plate whose only states are darker on hover
    and dimmed on press. Every action in this app follows that one recipe. */
 .btn {
-  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -757,16 +821,15 @@
   min-height: 44px;
   padding: 0 18px;
   border: 0;
-  border-radius: 8px;
+  border-radius: 12px;
   font: inherit;
   font-size: var(--text-small);
-  line-height: 1.25rem;
   font-weight: 600;
   white-space: nowrap;
-  text-decoration: none;
   cursor: pointer;
-  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease,
-    opacity 120ms ease, transform 120ms ease;
+  background: transparent;
+  color: var(--fg);
+  transition: background-color 120ms ease, color 120ms ease, opacity 120ms ease;
 }
 
 /* Row-scale actions — the same two steps social and landing ship, so a compact
@@ -777,10 +840,12 @@
   font-size: var(--text-footnote);
 }
 
-.btn-xs {
-  min-height: 32px;
-  padding: 0 12px;
-  font-size: var(--text-footnote);
+/* The hero size — the settings screens cut their single confirmation a touch
+   taller than the everyday pill. Identical to MyProfile's recipe. */
+.btn-lg {
+  min-height: 50px;
+  padding: 0 24px;
+  font-size: var(--text-callout);
 }
 
 .btn:active:not(:disabled) {
@@ -796,16 +861,16 @@
    plate and the label. Half-transparent blue reads as "loading", not "off". */
 .btn-primary:disabled,
 .btn-primary[aria-disabled="true"] {
-  background: var(--ig-btn);
-  color: var(--ig-btn-fg);
-  opacity: 0.3;
+  background: var(--ig-btn-disabled);
+  color: var(--ig-btn-disabled-fg);
+  opacity: 1;
 }
 
 .btn-secondary:disabled,
 .btn-secondary[aria-disabled="true"],
 .btn-quiet:disabled,
 .btn-quiet[aria-disabled="true"] {
-  opacity: 0.4;
+  opacity: 0.5;
 }
 
 .btn:focus-visible {
@@ -833,7 +898,7 @@
   color: var(--ig-btn-2-fg);
 }
 
-.btn-secondary:hover {
+.btn-secondary:hover:not(:disabled) {
   background: var(--ig-btn-2-hover);
 }
 
@@ -843,17 +908,149 @@
 }
 
 .btn-quiet {
-  background: transparent;
-  color: var(--accent-text);
+  color: var(--muted);
 }
 
 .btn-quiet:hover {
   background: var(--fill);
-  color: var(--accent-text);
+  color: var(--fg);
 }
 
 .btn-block {
   width: 100%;
+}
+
+/* The destructive action — the same dish as primary, in systemRed. */
+.btn-danger {
+  background: var(--danger);
+  color: var(--accent-fg);
+}
+
+.btn-danger:hover:not(:disabled) {
+  background: var(--danger-hover);
+}
+
+.btn-danger:disabled {
+  opacity: 0.5;
+}
+
+/* A link is not a pill — the text action beside a field's label. It shares
+   only the button behaviour (press, disabled, focus), never the plate. */
+.btn-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  font: inherit;
+  font-size: var(--text-small);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  color: var(--text-3);
+  transition: color 150ms ease, background-color 150ms ease;
+}
+
+.btn-link:hover {
+  color: var(--fg);
+}
+
+.btn-link:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Sheet footer — the exact recipe myprofile ships: a hairline bar holding the
+   quiet way out (Cancel) and the decision (Save, red when it removes). */
+.sheet-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-top: 1px solid var(--divider);
+  background: var(--card);
+  padding: 14px 16px calc(14px + env(safe-area-inset-bottom, 0px));
+}
+
+.sheet-pill {
+  appearance: none;
+  border: 0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 20px;
+  border-radius: 12px;
+  font: inherit;
+  font-size: var(--text-small);
+  font-weight: 600;
+  transition: background-color 120ms ease, color 120ms ease, opacity 120ms ease;
+}
+
+.sheet-pill:active:not(:disabled) {
+  opacity: 0.7;
+}
+
+.sheet-pill:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.sheet-pill:disabled {
+  cursor: not-allowed;
+  opacity: 0.3;
+}
+
+.sheet-pill-cancel {
+  background: var(--ig-btn-2);
+  color: var(--ig-btn-2-fg);
+}
+
+.sheet-pill-cancel:hover:not(:disabled) {
+  background: var(--ig-btn-2-hover);
+}
+
+.sheet-pill-confirm {
+  background: var(--ig-btn);
+  color: var(--ig-btn-fg);
+  font-weight: 600;
+}
+
+.sheet-pill-confirm:hover:not(:disabled) {
+  background: var(--ig-btn-hover);
+}
+
+.sheet-pill-confirm:disabled {
+  background: var(--ig-btn-disabled);
+  color: var(--ig-btn-disabled-fg);
+  opacity: 1;
+}
+
+.sheet-pill-danger {
+  background: var(--danger-solid, #d93025);
+  color: #fff;
+  font-weight: 700;
+}
+
+.sheet-pill-danger:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+@media (min-width: 640px) {
+  .sheet-actions {
+    flex-direction: row;
+    padding: 16px 20px;
+  }
+
+  .sheet-pill {
+    width: auto;
+    flex: 1;
+  }
 }
 
 /* Field chrome — Instagram's input: flat plate, no inner highlight, and focus
@@ -893,9 +1090,27 @@
   text-wrap: balance;
 }
 
+/* The sheet's title — same scale myprofile uses, so a popup heading is the
+   same size in both apps. */
+.hig-title2 {
+  font-size: var(--text-title2);
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--fg);
+}
+
+.hig-large-title {
+  font-size: clamp(22px, 0.6vw + 19px, 25px);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: var(--fg);
+}
+
 .tb-sub {
-  font-size: var(--text-small);
-  line-height: 1.45;
+  font-size: var(--text-callout);
+  line-height: 1.6;
   color: var(--text-3);
   text-align: center;
   text-wrap: balance;
@@ -924,7 +1139,7 @@
 .tb-label {
   display: block;
   margin-bottom: 8px;
-  font-size: var(--text-subhead);
+  font-size: var(--text-small);
   line-height: 1.25rem;
   font-weight: 500;
   color: var(--text-2);
@@ -966,29 +1181,38 @@
   pointer-events: none;
 }
 
+/* One size, weight and rhythm for every note under a control — hint, error
+   and success alike. Only the colour changes with the tone. */
 .tb-hint {
-  margin-top: 6px;
-  font-size: var(--text-caption1);
-  line-height: 1rem;
-  color: var(--text-4);
+  margin-top: 8px;
+  font-size: var(--text-small);
+  line-height: 1.45;
+  font-weight: 400;
+  color: var(--text-3);
 }
 
 .tb-error {
+  font-size: var(--text-small);
+  line-height: 1.45;
+  font-weight: 500;
   color: var(--danger-text);
+}
+
+.login-card input[aria-invalid='true']:focus,
+.login-card select[aria-invalid='true']:focus,
+.login-card textarea[aria-invalid='true']:focus,
+.login-card .is-invalid:focus {
+  border-color: var(--danger) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 20%, transparent);
 }
 
 /* The availability check said yes. Quiet on purpose — it confirms, it does not
    celebrate. */
 .tb-hint-ok {
+  font-size: var(--text-small);
+  line-height: 1.45;
+  font-weight: 500;
   color: var(--success-text);
-}
-
-.tb-wordmark {
-  font-size: 1em;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--accent-text);
 }
 
 .text-link {
@@ -1005,18 +1229,18 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  width: min(460px, 100%);
+  width: min(530px, 100%);
   margin: auto;
   padding: 0;
   font-size: var(--text-subhead);
   line-height: 1.25rem;
   text-align: left;
-  border-radius: 8px;
+  border-radius: 12px;
   box-shadow: none;
 }
 
 .login-card[data-wide="true"] {
-  width: min(560px, 100%);
+  width: min(530px, 100%);
 }
 
 .login-head {
@@ -1061,8 +1285,9 @@
   margin-top: 28px;
   padding-top: 22px;
   border-top: 1px solid var(--divider);
-  font-size: var(--text-footnote);
-  line-height: 1.125rem;
+  font-size: var(--text-headline);
+  line-height: var(--text-headline--line-height);
+  font-weight: 600;
   text-align: center;
   color: var(--text-3);
 }
@@ -1085,6 +1310,12 @@
   font-size: var(--text-callout);
   line-height: 1.3125rem;
   transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+}
+
+.login-card input::placeholder,
+.login-card textarea::placeholder {
+  color: var(--placeholder);
+  opacity: 1;
 }
 
 .signup-fields {
@@ -1178,9 +1409,9 @@
    renders as a field hint, so it is read out with the input it describes. */
 .field-note-danger {
   display: inline-block;
-  font-size: var(--text-footnote);
-  line-height: 1.125rem;
-  font-weight: 600;
+  font-size: var(--text-small);
+  line-height: 1.45;
+  font-weight: 500;
   color: var(--danger-text);
   animation: fade-in 180ms var(--ease-enter) both;
 }
@@ -1190,7 +1421,6 @@
   padding: 0;
   background: none;
   font: inherit;
-  font-weight: 700;
   color: var(--danger-text);
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -1201,11 +1431,13 @@
   color: var(--danger);
 }
 
+/* The same voice as the note under a field: one size, one weight, one
+   rhythm. Only the colour and the centring are the notice's own. */
 .form-notice {
   margin-top: -4px;
   text-align: center;
-  font-size: var(--text-subhead);
-  line-height: 1.25rem;
+  font-size: var(--text-small);
+  line-height: 1.45;
   font-weight: 500;
   animation: fade-in 180ms var(--ease-enter) both;
 }
@@ -1269,13 +1501,6 @@
   font-size: var(--text-body);
   line-height: 1.375rem;
   font-weight: 600;
-}
-
-.otp-box {
-  height: 58px;
-  border-radius: 6px;
-  font-size: var(--text-title1);
-  line-height: 1.875rem;
 }
 
 /* A digit landing earns a little pop — spring scale, then settle. */
@@ -1547,15 +1772,16 @@
   color: var(--fg);
 }
 
-/* The code screens' resend line: the action, then what is left of the budget. */
+/* The code screens' resend line: the action, then what is left of the budget.
+   Same body as the note under the code boxes, including "limit reached". */
 .resend-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
   gap: 12px;
-  font-size: var(--text-subhead);
-  line-height: 1.25rem;
+  font-size: var(--text-small);
+  line-height: 1.45;
   color: var(--text-4);
 }
 
@@ -1921,13 +2147,8 @@
    ═══════════════════════════════════════════════════════════════════════ */
 
 .tb-toast {
-  position: fixed;
-  bottom: max(24px, env(safe-area-inset-bottom, 0px));
-  left: 50%;
-  translate: -50% 0;
   width: fit-content;
   max-width: min(420px, calc(100vw - 32px));
-  z-index: 100;
   display: flex;
   align-items: center;
   gap: 9px;
@@ -1943,10 +2164,26 @@
   animation: toast-in 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
+.tb-toast.is-leaving {
+  animation: toast-out 220ms cubic-bezier(0.32, 0, 0.67, 0) both;
+}
+
 @keyframes toast-in {
   from {
     opacity: 0;
     transform: translateY(10px) scale(0.97);
+  }
+}
+
+@keyframes toast-out {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  to {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
   }
 }
 
@@ -2081,76 +2318,6 @@ input[type="number"]::-webkit-inner-spin-button {
   }
 }
 
-/* ═══════════════════════════════════════════════════════════════════════
-   Dialogs — bottom sheet under 640px, centred pop above it (landing recipe)
-   ═══════════════════════════════════════════════════════════════════════ */
-
-@keyframes sheet-in {
-  from {
-    transform: translate3d(0, 100%, 0);
-  }
-}
-
-@keyframes sheet-out {
-  to {
-    transform: translate3d(0, 100%, 0);
-  }
-}
-
-@keyframes pop-in {
-  from {
-    opacity: 0;
-    transform: scale(0.96) translateY(8px);
-  }
-}
-
-@keyframes pop-out {
-  to {
-    opacity: 0;
-    transform: scale(0.98) translateY(6px);
-  }
-}
-
-@keyframes scrim-in {
-  from {
-    opacity: 0;
-  }
-}
-
-@keyframes scrim-out {
-  to {
-    opacity: 0;
-  }
-}
-
-.sheet-panel {
-  animation: sheet-in 320ms var(--ease-spring) both;
-}
-
-.sheet-panel.is-closing {
-  animation: sheet-out 260ms cubic-bezier(0.32, 0.72, 0, 1) both;
-}
-
-.sheet-scrim {
-  animation: scrim-in 220ms ease both;
-}
-
-.sheet-scrim.is-closing {
-  animation: scrim-out 260ms ease both;
-}
-
-@media (min-width: 640px) {
-  .sheet-panel {
-    animation-name: pop-in;
-    animation-duration: 220ms;
-  }
-
-  .sheet-panel.is-closing {
-    animation-name: pop-out;
-    animation-duration: 180ms;
-  }
-}
-
 /* ── Route overlay ──────────────────────────────────────────────────────
    The brand and an indeterminate rail over a blurred page, for the one wait
    that genuinely has no page to show yet. CSS rather than an animation
@@ -2222,6 +2389,62 @@ input[type="number"]::-webkit-inner-spin-button {
 
   to {
     opacity: 1;
+  }
+}
+
+/* Overlay motion — the exact recipes myprofile/app/globals.css ships, so a
+   sheet opens and dismisses identically in both apps. */
+@keyframes fade-out {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94) translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes scale-out {
+  from {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(0.94) translateY(6px);
+  }
+}
+
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes sheet-down {
+  from {
+    transform: translateY(0);
+  }
+
+  to {
+    transform: translateY(100%);
   }
 }
 

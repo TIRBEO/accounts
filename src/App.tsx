@@ -226,8 +226,17 @@ export default function App() {
   // The live region stays mounted whether or not a toast is showing: an
   // announcement inserted into a region that appears at the same time can be
   // missed by screen readers.
+  /* The same bottom-centre viewport MyProfile uses: the container places the
+     pill, so `.tb-toast` itself is one identical recipe in both apps and a
+     second toast stacks instead of overlapping. */
   const toastNode = (
-    <div role="region" aria-label="Notifications" aria-live="polite" aria-atomic="true">
+    <div
+      role="region"
+      aria-label="Notifications"
+      aria-live="polite"
+      aria-atomic="true"
+      className="pointer-events-none fixed inset-x-0 bottom-[max(24px,env(safe-area-inset-bottom,0px))] z-[100] flex flex-col items-center gap-2.5 px-4"
+    >
       {toast && (
         <div key={toast.msg} role="status" className={`tb-toast tb-toast--${toast.type}`}>
           <span aria-hidden="true">{TOAST_ICON[toast.type]}</span><span>{toast.msg}</span>

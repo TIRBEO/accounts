@@ -64,7 +64,7 @@ export const LoginRecovery: React.FC<LoginRecoveryProps> = ({
               shown={showPassword}
               onToggleShown={() => setShowPassword(!showPassword)}
               value={newPassword}
-              onChange={(e) => setNewPassword(e.target.value)}
+              onChange={setNewPassword}
               autoComplete="new-password"
             />
 
@@ -84,7 +84,7 @@ export const LoginRecovery: React.FC<LoginRecoveryProps> = ({
             shown={showConfirm}
             onToggleShown={() => setShowConfirm(!showConfirm)}
             value={confirmPassword}
-            onChange={(e) => setConfirmPassword(e.target.value)}
+            onChange={setConfirmPassword}
             autoComplete="new-password"
             error={
               confirmPassword && newPassword !== confirmPassword
@@ -125,7 +125,14 @@ export const LoginRecovery: React.FC<LoginRecoveryProps> = ({
       </div>
 
       <div className="signup-fields">
-        <OtpBoxes label="Reset code" value={recoveryCode} onChange={setRecoveryCode} />
+        {/* Not a <form> — the verify is a button handler that takes the code,
+           so the completion hands it the code that just filled the boxes. */}
+        <OtpBoxes
+          label="Reset code"
+          value={recoveryCode}
+          onChange={setRecoveryCode}
+          onComplete={isSubmitting ? undefined : onSubmitCode}
+        />
 
         <div className="resend-row">
           {isInCooldown(cooldownKey) ? (

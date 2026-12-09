@@ -66,6 +66,7 @@ export const Login2FA: React.FC<Login2FAProps> = ({
             value={twoFactorCode}
             onChange={setTwoFactorCode}
             error={Boolean(showCodeError)}
+            autoSubmit={!isSubmitting}
           />
         )}
 
@@ -92,7 +93,7 @@ export const Login2FA: React.FC<Login2FAProps> = ({
         )}
 
         {!loginWithBackup && showCodeError && (
-          <p role="alert" className="tb-lede tb-error">{errors.twoFactorCode}</p>
+          <p role="alert" className="tb-hint tb-error text-center">{errors.twoFactorCode}</p>
         )}
 
         <FormNotice notice={loginNotice} />

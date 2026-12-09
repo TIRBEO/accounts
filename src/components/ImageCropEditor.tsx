@@ -200,7 +200,7 @@ export const ImageCropEditor: React.FC<ImageCropEditorProps> = ({
           {mediaError ? (
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-black/85 p-8 text-center text-white/90">
               <SfPhoto scale={1.5} className="text-muted-foreground" />
-              <span className="text-body">{mediaError}</span>
+              <span className="text-small">{mediaError}</span>
               <button
                 type="button"
                 onClick={onCancel}
@@ -249,7 +249,7 @@ export const ImageCropEditor: React.FC<ImageCropEditorProps> = ({
           </div>
 
           {mediaError && (
-            <div className="flex items-center gap-2 text-subhead text-danger-text">
+            <div className="flex items-center gap-2 text-small text-danger-text">
               <SfExclamationmarkCircleFill className="shrink-0" />
               {mediaError}
             </div>
