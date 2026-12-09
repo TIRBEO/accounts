@@ -188,7 +188,7 @@
   --shadow-card: 0 1px 2px rgb(0 0 0 / 18%), 0 2px 6px -1px rgb(0 0 0 / 12%),
     0 18px 44px -22px rgb(0 0 0 / 30%);
   --shadow-pop: 0 1px 2px rgb(0 0 0 / 18%), 0 14px 40px -12px rgb(0 0 0 / 32%);
-  --shadow-sheet: 0 -24px 70px -14px rgb(0 0 0 / 45%);
+  --shadow-sheet: 0 -24px 70px -14px rgb(0 0 0 / 70%);
 
   --surface-hover: #f0f0f0;
   --field-focus: #f5f5f5;
