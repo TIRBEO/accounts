@@ -15,10 +15,6 @@ export interface FormErrors {
   recoveryCode?: string;
   dob?: string;
   gender?: string;
-  jobRole?: string;
-  jobCompany?: string;
-  jobPlace?: string;
-  jobStartedOn?: string;
   consentTerms?: string;
   consentPrivacy?: string;
 }

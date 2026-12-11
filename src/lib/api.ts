@@ -391,11 +391,6 @@ export interface SignupPayload {
   dob?: string;
   gender?: string;
   photoUrl?: string;
-  /** Work — the same wire names the settings app PATCHes to /api/profile. */
-  companyRole?: string;
-  companyName?: string;
-  jobPlace?: string;
-  jobStarted?: string;
   recoveryEmail?: string;
   totpSecret?: string;
   is2FAEnabled?: boolean;

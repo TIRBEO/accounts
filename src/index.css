@@ -15,22 +15,22 @@
   color-scheme: dark;
 
   /* Canonical landing tokens — Threads×Apple monochrome. */
-  --bg: #141414;
-  --card: #1c1c1c;
-  --surface: #1c1c1c;
-  --surface-2: #232323;
-  --surface-3: #2b2b2b;
-  --fg: #f5f5f5;
-  --muted: #a8a8a8;
+  --bg: #1c1d20;
+  --card: #232529;
+  --surface: #232529;
+  --surface-2: #2a2c31;
+  --surface-3: #33353b;
+  --fg: #f5f6f8;
+  --muted: #a5a8af;
   --link: #5cb8ff;
-  --text-2: #f5f5f5;
-  --text-3: #a8a8a8;
-  --text-4: #8e8e8e;
-  --placeholder: #8e8e8e;
-  --border: #2f2f2f;
-  --border-strong: #3d3d3d;
-  --divider: #2f2f2f;
-  --hover: #282828;
+  --text-2: #f5f6f8;
+  --text-3: #a5a8af;
+  --text-4: #8f939b;
+  --placeholder: #8f939b;
+  --border: #35373d;
+  --border-strong: #44474e;
+  --divider: #35373d;
+  --hover: #2b2d32;
   --accent: #0095f6;
   --accent-hover: #1877f2;
   --accent-press: #1877f2;
@@ -51,17 +51,17 @@
   --stack-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
     "Liberation Mono", monospace;
   --scrim: rgb(0 0 0 / 65%);
-  --field: #252525;
-  --fill: #282828;
-  --fill-hover: #333333;
-  --fill-press: #3d3d3d;
-  --hairline: #2f2f2f;
-  --glass: rgba(20, 20, 20, 0.85);
-  --glass-2: rgba(20, 20, 20, 0.92);
-  --glass-3: #1c1c1c;
+  --field: #272a2e;
+  --fill: #2b2d32;
+  --fill-hover: #36393e;
+  --fill-press: #41444a;
+  --hairline: #35373d;
+  --glass: rgba(28, 29, 32, 0.85);
+  --glass-2: rgba(28, 29, 32, 0.92);
+  --glass-3: #232529;
   --ambient: rgba(255, 255, 255, 0.04);
   --faint: rgba(255, 255, 255, 0.05);
-  --rail: #141414;
+  --rail: #1c1d20;
   --shadow-ambient: 0 1px 2px rgb(0 0 0 / 40%), 0 10px 26px -18px rgb(0 0 0 / 55%);
   --shadow-card: 0 1px 2px rgb(0 0 0 / 35%), 0 2px 6px -1px rgb(0 0 0 / 22%),
     0 18px 44px -22px rgb(0 0 0 / 60%);
@@ -69,12 +69,12 @@
   --shadow-sheet: 0 -24px 70px -14px rgb(0 0 0 / 70%);
 
   /* Accounts-only tokens */
-  --surface-hover: #333333;
-  --field-focus: #2a2a2a;
-  --field-hover: #282828;
-  --autofill-fill: #282828;
-  --border-hover: #444444;
-  --track: #3d3d3d;
+  --surface-hover: #36393e;
+  --field-focus: #2e3136;
+  --field-hover: #2a2d31;
+  --autofill-fill: #2a2d31;
+  --border-hover: #4c5058;
+  --track: #44474e;
   --accent-soft: rgba(0, 149, 246, 0.15);
   --accent-soft-ring: rgba(0, 149, 246, 0.35);
   --ig: #f5f5f5;
@@ -92,8 +92,8 @@
   --ease-exit: cubic-bezier(0.32, 0, 0.67, 0);
   --ink: #ffffff;
   --ink-fg: #000000;
-  --btn-line: #3d3d3d;
-  --btn-line-hover: #4d4d4d;
+  --btn-line: #3c3c3c;
+  --btn-line-hover: #4f4f4f;
   --btn-disabled-bg: rgba(255, 255, 255, 0.12);
   --btn-disabled-fg: rgba(255, 255, 255, 0.45);
   /* Instagram's button language: flat fills, 8px corners, no glow. Values are
@@ -109,10 +109,10 @@
   --ig-btn-2-hover: #333333;
   --ig-btn-2-fg: #f5f5f5;
 
-  /* Premium layer — flat charcoal plate (no hue), neutral focus ring. */
-  --plate: #1c1c1c;
+  /* Premium layer — flat plate (no hue), neutral focus ring. */
+  --plate: #232529;
   --plate-edge: 0 0 0 0 rgba(0, 0, 0, 0);
-  --glow-a: none;
+  --glow-a: radial-gradient(1200px 620px at 50% -12%, rgb(255 255 255 / 5%), transparent 72%);
   --glow-b: none;
   --accent-glow: rgba(0, 149, 246, 0.35);
   --btn-primary-bg: #0095f6;
@@ -143,22 +143,22 @@
 :root[data-theme="light"] {
   color-scheme: light;
 
-  --bg: #f0f0f0;
+  --bg: #f5f6f8;
   --card: #ffffff;
   --surface: #ffffff;
-  --surface-2: #fafafa;
-  --surface-3: #efefef;
-  --fg: #262626;
-  --muted: #6e6e6e;
+  --surface-2: #f7f8fa;
+  --surface-3: #eceef1;
+  --fg: #1b1d21;
+  --muted: #5b6068;
   --link: #0064c8;
-  --text-2: #262626;
-  --text-3: #6e6e6e;
-  --text-4: #8e8e8e;
-  --placeholder: #757575;
-  --border: #dbdbdb;
-  --border-strong: #c7c7c7;
-  --divider: #dbdbdb;
-  --hover: #efefef;
+  --text-2: #1b1d21;
+  --text-3: #5f646c;
+  --text-4: #7d838c;
+  --placeholder: #787e87;
+  --border: #e2e5e9;
+  --border-strong: #cbd0d6;
+  --divider: #e2e5e9;
+  --hover: #eef0f3;
   --accent: #0095f6;
   --accent-hover: #1877f2;
   --accent-press: #1877f2;
@@ -174,10 +174,10 @@
   --warn: #8f5c0d;
   --scrim: rgb(0 0 0 / 40%);
   --field: #ffffff;
-  --fill: #efefef;
-  --fill-hover: #dbdbdb;
-  --fill-press: #c7c7c7;
-  --hairline: #dbdbdb;
+  --fill: #eef0f3;
+  --fill-hover: #e3e6ea;
+  --fill-press: #d5d9de;
+  --hairline: #e2e5e9;
   --glass: rgba(255, 255, 255, 0.9);
   --glass-2: rgba(255, 255, 255, 0.96);
   --glass-3: #ffffff;
@@ -190,12 +190,12 @@
   --shadow-pop: 0 1px 2px rgb(0 0 0 / 18%), 0 14px 40px -12px rgb(0 0 0 / 32%);
   --shadow-sheet: 0 -24px 70px -14px rgb(0 0 0 / 70%);
 
-  --surface-hover: #f0f0f0;
-  --field-focus: #f5f5f5;
-  --field-hover: #fafafa;
-  --autofill-fill: #fafafa;
-  --border-hover: #dcdcdc;
-  --track: #dbdbdb;
+  --surface-hover: #f1f3f6;
+  --field-focus: #f7f8fa;
+  --field-hover: #f7f8fa;
+  --autofill-fill: #ffffff;
+  --border-hover: #cfd4da;
+  --track: #d9dde2;
   --accent-soft: rgba(0, 149, 246, 0.10);
   --accent-soft-ring: rgba(0, 149, 246, 0.28);
   --ig: #111111;
@@ -211,8 +211,8 @@
   --focus-ring: #0095f6;
   --ink: #262626;
   --ink-fg: #ffffff;
-  --btn-line: #dbdbdb;
-  --btn-line-hover: #c7c7c7;
+  --btn-line: #e5e5e5;
+  --btn-line-hover: #cfcfcf;
   --btn-disabled-bg: rgba(0, 0, 0, 0.08);
   --btn-disabled-fg: rgba(0, 0, 0, 0.4);
   --ig-btn: #0064e0;
@@ -228,7 +228,7 @@
   /* Premium layer — plates stay white here; the lift comes from shadow. */
   --plate: #ffffff;
   --plate-edge: 0 0 0 0 rgba(0, 0, 0, 0);
-  --glow-a: none;
+  --glow-a: radial-gradient(1200px 620px at 50% -12%, #ffffff, transparent 72%);
   --glow-b: none;
   --accent-glow: rgba(0, 149, 246, 0.28);
   --btn-primary-bg: #0095f6;
@@ -449,8 +449,8 @@
   }
 
   ::selection {
-    background: var(--accent);
-    color: var(--accent-fg);
+    background: color-mix(in srgb, var(--fg) 18%, transparent);
+    color: var(--fg);
   }
 
   button {
@@ -487,6 +487,8 @@
     outline: none;
   }
 
+  /* Autofill must not repaint the field: clip the browser's tint to the glyphs
+     so the plate keeps the theme's own field background, in either scheme. */
   input:-webkit-autofill,
   input:-webkit-autofill:hover,
   input:-webkit-autofill:focus,
@@ -495,8 +497,10 @@
   select:-webkit-autofill {
     -webkit-text-fill-color: var(--fg) !important;
     caret-color: var(--fg);
-    -webkit-box-shadow: 0 0 0 1000px var(--autofill-fill) inset !important;
-    box-shadow: 0 0 0 1000px var(--autofill-fill) inset !important;
+    -webkit-background-clip: text !important;
+    background-clip: text !important;
+    -webkit-box-shadow: none !important;
+    box-shadow: none !important;
     transition: background-color 6000000s 0s, color 6000000s 0s;
   }
 }
@@ -1136,13 +1140,16 @@
   color: var(--fg);
 }
 
+/* Labels carry the field the way a title carries a panel: body-size semibold
+   ink from the theme scale, never a small grey caption. */
 .tb-label {
   display: block;
-  margin-bottom: 8px;
-  font-size: var(--text-small);
-  line-height: 1.25rem;
-  font-weight: 500;
-  color: var(--text-2);
+  margin-bottom: 10px;
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--fg);
 }
 
 /* The field's own escape hatch sits on the label's line — "Forgot password?"
@@ -1152,7 +1159,7 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 8px;
+  margin-bottom: 10px;
 }
 
 .tb-label-row .tb-label {
@@ -1164,10 +1171,10 @@
   border: 0;
   background: none;
   font: inherit;
-  font-size: var(--text-footnote);
-  line-height: 1.125rem;
+  font-size: var(--text-callout);
+  line-height: 1.3125rem;
   font-weight: 500;
-  color: var(--text-3);
+  color: var(--accent-text);
   cursor: pointer;
   transition: color 150ms ease;
 }
@@ -1185,15 +1192,15 @@
    and success alike. Only the colour changes with the tone. */
 .tb-hint {
   margin-top: 8px;
-  font-size: var(--text-small);
-  line-height: 1.45;
+  font-size: var(--text-subhead);
+  line-height: 1.4;
   font-weight: 400;
   color: var(--text-3);
 }
 
 .tb-error {
-  font-size: var(--text-small);
-  line-height: 1.45;
+  font-size: var(--text-subhead);
+  line-height: 1.4;
   font-weight: 500;
   color: var(--danger-text);
 }
@@ -1209,8 +1216,8 @@
 /* The availability check said yes. Quiet on purpose — it confirms, it does not
    celebrate. */
 .tb-hint-ok {
-  font-size: var(--text-small);
-  line-height: 1.45;
+  font-size: var(--text-subhead);
+  line-height: 1.4;
   font-weight: 500;
   color: var(--success-text);
 }
@@ -1302,13 +1309,13 @@
   color: var(--fg);
 }
 
-/* Fields: the landing's 48px plate, 14px radius, hairline that turns accent
-   on focus. Kept here as well as in Field so a stray <input> matches. */
+/* Fields keep the kit's own plate — 48px, hairline border, transparent fill —
+   so an input here looks like the same input in settings. */
 .login-card input,
 .login-card select,
 .login-card textarea {
-  font-size: var(--text-callout);
-  line-height: 1.3125rem;
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
   transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
 }
 
@@ -1316,15 +1323,20 @@
 .login-card textarea::placeholder {
   color: var(--placeholder);
   opacity: 1;
+  text-shadow: 0 1px 1px rgb(0 0 0 / 18%);
 }
 
 .signup-fields {
   display: grid;
-  gap: 16px;
+  gap: 14px;
 }
 
 .signup-fields > * + * {
-  margin-top: 0;
+  margin-top: 12px;
+}
+
+.avatar-pick {
+  margin-top: 4px;
 }
 
 /* The step panel arriving: one lift and fade on every step change. The panel is
@@ -1362,16 +1374,18 @@
   gap: 6px;
 }
 
+/* The undone segments must read against the canvas in both schemes — the
+   card surface is too close to the daylight canvas to be seen. */
 .wizard-seg {
   flex: 1;
   height: 4px;
   border-radius: 999px;
-  background: var(--surface-3);
+  background: var(--track);
   transition: background 320ms ease;
 }
 
 .wizard-seg.is-done {
-  background: var(--accent);
+  background: var(--ig);
 }
 
 .wizard-back {
@@ -1735,7 +1749,8 @@
    username suggestions take the row below their field. */
 .name-grid {
   display: grid;
-  gap: 12px;
+  gap: 14px;
+  margin-top: 10px;
 }
 
 @media (min-width: 640px) {
@@ -1752,7 +1767,7 @@
 
 .name-suggest-pill {
   min-width: 0;
-  padding: 8px 16px;
+  padding: 9px 16px;
   border: 1px solid var(--border-strong);
   border-radius: 999px;
   background: var(--field);
@@ -1764,12 +1779,21 @@
   white-space: nowrap;
   text-overflow: ellipsis;
   transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
+  text-shadow: 0 1px 1px rgb(0 0 0 / 20%);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  font-feature-settings: "ss01" on;
 }
 
 .name-suggest-pill:hover {
   border-color: var(--border-hover);
   background: var(--hover);
   color: var(--fg);
+}
+
+.name-suggest-pill:active {
+  transform: scale(0.96);
+  background: var(--fill-press);
 }
 
 /* The code screens' resend line: the action, then what is left of the budget.
@@ -1908,12 +1932,19 @@
   border-radius: 50%;
   border: 2px dashed var(--border);
   background: var(--field);
+  box-shadow: var(--shadow-ambient);
+  transition: border-color 150ms ease, box-shadow 150ms ease;
 }
 
 .avatar-plate > img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transition: transform 180ms var(--ease-enter);
+}
+
+.avatar-plate:focus-within > img {
+  transform: scale(1.03);
 }
 
 .avatar-ph {
@@ -1921,6 +1952,7 @@
   height: 60px;
   color: var(--text-4);
   opacity: 0.7;
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 30%));
 }
 
 .avatar-cta {
@@ -1931,7 +1963,6 @@
   justify-content: center;
   padding-bottom: 12px;
   border: 0;
-  background: linear-gradient(to top, rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0) 62%);
   cursor: pointer;
 }
 
@@ -1940,18 +1971,28 @@
   align-items: center;
   gap: 8px;
   padding: 9px 16px;
-  border: 1px solid rgba(255, 255, 255, 0.15);
+  border: 1px solid var(--border);
   border-radius: 999px;
-  background: rgba(0, 0, 0, 0.55);
-  color: #fff;
+  background: var(--surface);
+  color: var(--fg);
   font-size: var(--text-subhead);
   line-height: 1.25rem;
   font-weight: 500;
-  transition: background 150ms ease;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 20%);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.avatar-cta > span:active {
+  background: var(--fill-press);
+  border-color: var(--fill-press);
 }
 
 .avatar-cta:hover > span {
-  background: rgba(0, 0, 0, 0.75);
+  background: var(--surface-hover);
+  border-color: var(--border-hover);
+  color: var(--text-2);
 }
 
 .avatar-x {
@@ -1963,16 +2004,30 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid rgba(255, 255, 255, 0.15);
+  border: 1px solid var(--border);
   border-radius: 999px;
-  background: rgba(0, 0, 0, 0.65);
-  color: rgba(255, 255, 255, 0.8);
+  background: var(--surface);
+  color: var(--text-3);
   cursor: pointer;
-  transition: background 150ms ease;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 180ms var(--ease-spring);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
 }
 
 .avatar-x:hover {
-  background: rgba(0, 0, 0, 0.85);
+  background: var(--surface-hover);
+  border-color: var(--border-hover);
+  color: var(--danger-text);
+}
+
+.avatar-x:active {
+  transform: scale(0.92);
+  background: var(--fill-press);
+}
+
+.avatar-cta > svg,
+.avatar-x > svg {
+  animation: symbol-draw 240ms var(--ease-enter) both;
 }
 
 .avatar-cap {
@@ -1991,80 +2046,232 @@
   line-height: 1rem;
   font-weight: 400;
   color: var(--text-4);
+  text-shadow: 0 1px 1px rgb(0 0 0 / 20%);
+  font-feature-settings: "ss01" on;
 }
 
-.work-box {
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  background: var(--ambient);
+/* ═══════════════════════════════════════════════════════════════════════
+   Signup step 2 — gender picker, date of birth, work sheet
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* ── Gender: a themed listbox, not the UA select menu ─────────────────── */
+
+.picker {
+  position: relative;
 }
 
-.work-box summary {
+.picker-btn {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  padding: 14px 16px;
+  gap: 12px;
+  width: 100%;
+  height: 48px;
+  padding: 0 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  font-size: var(--text-body);
+  line-height: 1.375rem;
+  text-align: left;
   cursor: pointer;
-  list-style: none;
-  font-size: var(--text-subhead);
-  line-height: 1.25rem;
-  font-weight: 600;
-  color: var(--text-2);
+  transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease,
+    transform 120ms ease;
 }
 
-.work-box summary::-webkit-details-marker {
-  display: none;
+.picker-btn:hover:not(:disabled) {
+  border-color: var(--border-strong);
+  background: color-mix(in srgb, var(--fg) 4%, transparent);
 }
 
-.work-box summary em {
-  margin-left: 8px;
-  font-size: var(--text-caption1);
-  line-height: 1rem;
-  font-style: normal;
-  font-weight: 400;
-  color: var(--text-4);
+.picker-btn:active:not(:disabled) {
+  transform: scale(0.995);
 }
 
-.work-box summary svg {
+/* Open and focus stay neutral: the picker is a field, and the app reserves
+   its accent for the one primary action on the screen. */
+.picker-btn:focus-visible,
+.picker-btn[aria-expanded='true'] {
+  outline: none;
+  border-color: var(--border-strong);
+  background: color-mix(in srgb, var(--fg) 4%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--fg) 7%, transparent);
+}
+
+.picker-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.picker-btn.is-empty {
+  color: var(--placeholder);
+}
+
+.picker-btn svg {
   flex: none;
   width: 18px;
   height: 18px;
   color: var(--text-4);
-  transition: transform 180ms var(--ease-enter);
+  transition: transform 200ms var(--ease-enter), color 160ms ease;
 }
 
-.work-box[open] summary svg {
+.picker-btn:hover:not(:disabled) svg {
+  color: var(--text-3);
+}
+
+.picker-btn svg.is-open {
   transform: rotate(180deg);
+  color: var(--text-2);
 }
 
-.work-body {
+/* The open menu is an elevated surface, not a second field: a lifted grey in
+   the dark scheme and clean white in daylight, each with its own soft shadow. */
+.picker-menu {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow: hidden;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  box-shadow: var(--shadow-pop);
+  transform-origin: top center;
+  animation: picker-in 170ms var(--ease-enter) both;
+}
+
+:root[data-theme="dark"] .picker-menu {
+  border-color: rgb(255 255 255 / 9%);
+  background: #2a2c31;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 50%), 0 22px 52px -16px rgb(0 0 0 / 75%);
+}
+
+:root[data-theme="light"] .picker-menu {
+  border-color: #e2e5e9;
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 6%), 0 20px 48px -20px rgb(0 0 0 / 32%);
+}
+
+/* Rows follow the Tirbeo sheet recipe (see SheetOption): full-bleed 48px rows,
+   a flat hover tint and a radio on the right — no accent text, no pills. */
+.picker-option {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-2);
+  font: inherit;
+  font-size: var(--text-body);
+  line-height: 1.35;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.picker-option > span:first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.picker-option:hover,
+.picker-option.is-active {
+  background: var(--hover);
+}
+
+.picker-option:active {
+  background: var(--field-focus);
+}
+
+.picker-option:focus-visible {
+  outline: none;
+}
+
+.picker-option.is-selected {
+  color: var(--fg);
+}
+
+/* The radio reads the theme's monochrome ink, exactly like the sheets. */
+.picker-radio {
+  flex: none;
   display: grid;
-  gap: 14px;
-  padding: 2px 16px 16px;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--track);
+  border-radius: 999px;
+  transition: border-color 150ms ease;
 }
 
-/* Setting `display` above overrides the UA's hiding of closed <details> content,
-   so the collapsed state has to be stated, not assumed. */
-.work-box:not([open]) .work-body {
-  display: none;
+.picker-option:hover .picker-radio {
+  border-color: var(--text-4);
 }
 
-@media (min-width: 640px) {
-  .work-body {
-    grid-template-columns: 1fr 1fr;
+.picker-radio > span {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--ig);
+  transform: scale(0);
+  transition: transform 150ms ease;
+}
+
+.picker-option.is-selected .picker-radio {
+  border-color: var(--ig);
+}
+
+.picker-option.is-selected .picker-radio > span {
+  transform: scale(1);
+}
+
+@keyframes picker-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.97);
   }
 }
 
-/* Date of birth — three selects composing one ISO value. */
-.dob-group {
+/* ── Date of birth: three cells on one plate ──────────────────────────── */
+
+/* Each part of the date is its own plate, so month, day and year read as three
+   separate answers rather than one merged control. */
+.dob-plate {
   display: grid;
-  grid-template-columns: 1.4fr 1fr 1fr;
+  grid-template-columns: 1.6fr 1fr 1.1fr;
   gap: 10px;
 }
 
 .dob-cell {
   position: relative;
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: transparent;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.dob-cell:hover {
+  border-color: var(--border-strong);
+}
+
+.dob-cell:focus-within {
+  border-color: var(--border-strong);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--fg) 7%, transparent);
+}
+
+.dob-plate.is-invalid .dob-cell {
+  border-color: var(--danger);
 }
 
 .dob-cell select {
@@ -2073,29 +2280,20 @@
   width: 100%;
   height: 48px;
   padding: 0 34px 0 14px;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  background: var(--field);
+  border: 0;
+  background: transparent;
   color: var(--fg);
   font: inherit;
-  font-size: var(--text-subhead);
-  line-height: 1.25rem;
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
   cursor: pointer;
   outline: none;
-  transition: border-color 150ms ease, background-color 150ms ease;
 }
 
 .dob-cell select:hover {
-  background: var(--field-hover);
-  border-color: var(--border-strong);
+  background: transparent;
 }
 
-.dob-cell select:focus {
-  background: var(--field-focus);
-  border-color: var(--accent);
-}
-
-.dob-cell select:invalid,
 .dob-cell select.placeholder {
   color: var(--placeholder);
 }
@@ -2114,19 +2312,6 @@
   width: 16px;
   height: 16px;
   color: var(--text-4);
-}
-
-@media (max-width: 639px) {
-  .dob-group {
-    gap: 8px;
-  }
-
-  .dob-cell select {
-    height: 46px;
-    font-size: var(--text-subhead);
-  line-height: 1.25rem;
-    padding: 0 28px 0 12px;
-  }
 }
 
 /* Brand mark ink swap — two cuts, one shown per scheme. */
@@ -2283,7 +2468,7 @@ input[type="range"]::-moz-range-thumb {
 }
 
 input[type="range"]:hover::-webkit-slider-thumb {
-  box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 20%, transparent);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--fg) 18%, transparent);
 }
 
 input[type="range"]:disabled {
@@ -2355,7 +2540,7 @@ input[type="number"]::-webkit-inner-spin-button {
   inset-block: 0;
   width: 54px;
   border-radius: 999px;
-  background: var(--accent);
+  background: var(--fg);
   animation: rail-sweep 1.15s cubic-bezier(0.45, 0, 0.55, 1) infinite;
 }
 

@@ -71,6 +71,7 @@ export const SignupStep1: React.FC<{
         <Field
           type="text"
           label="First name"
+          placeholder="Jane"
           value={firstName}
           onChange={(e) => setFirstName(e.target.value)}
           onBlur={() => handleBlur('firstName')}
@@ -80,6 +81,7 @@ export const SignupStep1: React.FC<{
         <Field
           type="text"
           label="Last name"
+          placeholder="Doe"
           value={lastName}
           onChange={(e) => setLastName(e.target.value)}
           onBlur={() => handleBlur('lastName')}
@@ -91,6 +93,7 @@ export const SignupStep1: React.FC<{
       <Field
         type="email"
         label="Email"
+        placeholder="you@example.com"
         value={email}
         onChange={(e) => setEmail(e.target.value)}
         onBlur={() => handleBlur('email')}
@@ -102,6 +105,7 @@ export const SignupStep1: React.FC<{
       <Field
         type="text"
         label="Username"
+        placeholder="yourname"
         value={username}
         onChange={(e) => setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ''))}
         onBlur={() => handleBlur('username')}

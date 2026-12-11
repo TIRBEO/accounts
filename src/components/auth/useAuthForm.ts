@@ -3,7 +3,6 @@ import { checkEmailExists, checkUsernameExists, requestSignupOtp, getRemainingLi
 import { trackError, trackEvent, emailDomain } from '../../lib/telemetry';
 import { validateEmail, validateName, validateUsername, validatePassword, validateConfirmPassword, validateVerificationCode, validateTwoFactorCode, validateBackupCode, validateDob } from '../../lib/validations';
 import type { FormErrors, SignupStep, LoginStep } from '../../lib/validations';
-import { workFieldMeta } from '../../lib/profile-fields';
 import type { ToastType } from '../../lib/toast';
 
 /* How long a send locks its own button for, when the server gives no deadline.
@@ -82,12 +81,6 @@ export function useAuthForm(onShowToast: (msg: string, type: ToastType) => void)
   const [gender, setGender] = useState('');
   const [dob, setDob] = useState('');
   const [username, setUsername] = useState('');
-  // Work — the same four answers the settings app's Work sheet holds
-  // (apps/accounts/src/lib/profile-fields.ts).
-  const [jobRole, setJobRole] = useState('');
-  const [jobCompany, setJobCompany] = useState('');
-  const [jobPlace, setJobPlace] = useState('');
-  const [jobStartedOn, setJobStartedOn] = useState('');
   const [verificationCode, setVerificationCodeState] = useState('');
 
   // ─── Profile picture ───
@@ -635,14 +628,6 @@ export function useAuthForm(onShowToast: (msg: string, type: ToastType) => void)
       case 'gender':
         error = value ? undefined : 'Gender is required';
         break;
-      case 'jobRole':
-      case 'jobCompany':
-      case 'jobPlace':
-      case 'jobStartedOn': {
-        const meta = workFieldMeta(field);
-        if (value.length > meta.maxLength) error = `${meta.label} must be ${meta.maxLength} characters or less`;
-        break;
-      }
     }
     setErrors(prev => ({ ...prev, [field]: error }));
     return error;
@@ -681,10 +666,6 @@ export function useAuthForm(onShowToast: (msg: string, type: ToastType) => void)
       case 'recoveryCode': return recoveryCode;
       case 'dob': return dob;
       case 'gender': return gender;
-      case 'jobRole': return jobRole;
-      case 'jobCompany': return jobCompany;
-      case 'jobPlace': return jobPlace;
-      case 'jobStartedOn': return jobStartedOn;
       default: return '';
     }
   };
@@ -862,10 +843,6 @@ export function useAuthForm(onShowToast: (msg: string, type: ToastType) => void)
     gender, setGender,
     dob, setDob,
     username, setUsername,
-    jobRole, setJobRole,
-    jobCompany, setJobCompany,
-    jobPlace, setJobPlace,
-    jobStartedOn, setJobStartedOn,
     verificationCode, setVerificationCode,
     // Profile picture
     profilePic, setProfilePic,

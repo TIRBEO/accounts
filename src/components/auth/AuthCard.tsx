@@ -110,10 +110,6 @@ export const AuthCard: React.FC<AuthCardProps> = ({
       gender, setGender,
       dob, setDob,
       username, setUsername,
-      jobRole, setJobRole,
-      jobCompany, setJobCompany,
-      jobPlace, setJobPlace,
-      jobStartedOn, setJobStartedOn,
       verificationCode, setVerificationCode,
       profilePic, setProfilePic,
       showImageEditor, setShowImageEditor,
@@ -296,12 +292,6 @@ export const AuthCard: React.FC<AuthCardProps> = ({
           username,
           gender: gender || undefined,
           dob: dob || undefined,
-          // Work — sent under the names the settings app uses, so the answer
-          // a person gives here is what their Work sheet shows later.
-          companyRole: jobRole || undefined,
-          companyName: jobCompany || undefined,
-          jobPlace: jobPlace || undefined,
-          jobStarted: jobStartedOn || undefined,
           policyAccepted: consentTerms && consentPrivacy,
           turnstileToken: captchaToken,
           otpCode: verificationCode,
@@ -1011,7 +1001,7 @@ export const AuthCard: React.FC<AuthCardProps> = ({
   const SIGNUP_STEPS = [
     { title: 'Create your account', label: 'Your details', sub: 'Tell us who you are so friends can find you.' },
     { title: 'Tell us about you', label: 'About you', sub: 'Add a photo and your birthday to finish your profile.' },
-    { title: 'Verify your email', label: 'Verify email', sub: "We sent a 6-digit code to confirm it's really you." },
+    { title: 'Verify your email', label: 'Verify email', sub: 'We sent a 6-digit code to confirm it\'s really you.' },
     { title: 'Secure your account', label: 'Set password', sub: 'Pick a strong password you will remember.' },
   ] as const;
 
@@ -1098,14 +1088,6 @@ export const AuthCard: React.FC<AuthCardProps> = ({
             setGender={setGender}
             dob={dob}
             setDob={setDob}
-            jobRole={jobRole}
-            setJobRole={setJobRole}
-            jobCompany={jobCompany}
-            setJobCompany={setJobCompany}
-            jobPlace={jobPlace}
-            setJobPlace={setJobPlace}
-            jobStartedOn={jobStartedOn}
-            setJobStartedOn={setJobStartedOn}
             profilePic={profilePic}
             fileInputRef={fileInputRef}
             onFileSelect={handleFileSelect}

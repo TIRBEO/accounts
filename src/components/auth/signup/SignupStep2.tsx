@@ -1,12 +1,12 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { DisplayAvatarPlate as SymbolAvatarPlaceholder, DisplayTrash as SymbolTrash, SfCamera, SfChevronDown } from '@tirbeo/design-tokens';
 
 /* The plate and the badge are display-size targets, not glyphs in a sentence,
    so they take their box from CSS instead of the line. */
-import { Field, PrimaryButton, SelectField, TextAreaField } from '../../ui/ig-ui';
-import { GENDERS, WORK_KEYS, type WorkKey } from '../../../lib/profile-fields';
+import { PrimaryButton } from '../../ui/ig-ui';
+import { GENDERS } from '../../../lib/profile-fields';
 import { validateDob } from '../../../lib/validations';
 
 interface SignupStep2Props {
@@ -14,14 +14,6 @@ interface SignupStep2Props {
   setGender: (value: string) => void;
   dob: string;
   setDob: (value: string) => void;
-  jobRole: string;
-  setJobRole: (value: string) => void;
-  jobCompany: string;
-  setJobCompany: (value: string) => void;
-  jobPlace: string;
-  setJobPlace: (value: string) => void;
-  jobStartedOn: string;
-  setJobStartedOn: (value: string) => void;
   profilePic: string | null;
   // React 19 types useRef<HTMLInputElement>(null) as RefObject<HTMLInputElement | null>,
   // and RefObject is invariant in T, so the prop must include the null.
@@ -70,14 +62,158 @@ function daysFor(m: number, y: number) {
 
 const YEARS = Array.from({ length: MAX_AGE_YEAR - MIN_AGE_YEAR + 1 }, (_, i) => MAX_AGE_YEAR - i);
 
+/**
+ * A theme picker: a plate that shows the current answer and opens a list.
+ * Native selects are kept for date of birth (three cells read faster than one
+ * long list), so this is only used where the list is short and the answer is
+ * a single word — gender.
+ */
+function GenderPicker({
+  value,
+  onChange,
+  onCommit,
+  disabled,
+}: {
+  value: string;
+  onChange: (next: string) => void;
+  onCommit: () => void;
+  disabled?: boolean;
+}) {
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(0);
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const optionRefs = useRef<(HTMLButtonElement | null)[]>([]);
+
+  /* Closing by keyboard or by choosing an answer hands focus back to the
+     trigger; closing because the pointer went elsewhere leaves focus alone. */
+  const close = (refocus = true) => {
+    setOpen(false);
+    if (refocus) requestAnimationFrame(() => triggerRef.current?.focus());
+  };
+
+  const openMenu = () => {
+    // Open on the current answer when there is one, otherwise on the first row.
+    const selected = GENDER_OPTIONS.findIndex((o) => o.value === value);
+    setActive(selected >= 0 ? selected : 0);
+    setOpen(true);
+  };
+
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: PointerEvent) => {
+      if (!rootRef.current?.contains(e.target as Node)) close(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') close(true);
+    };
+    document.addEventListener('pointerdown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('pointerdown', onDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
+
+  // Focus follows the highlighted row, so the list is walked with the arrow
+  // keys the way a native menu is.
+  useEffect(() => {
+    if (open) optionRefs.current[active]?.focus();
+  }, [open, active]);
+
+  const choose = (next: string) => {
+    onChange(next);
+    onCommit();
+    close(true);
+  };
+
+  return (
+    <div className="picker" ref={rootRef}>
+      <span className="tb-label">Gender</span>
+      <button
+        type="button"
+        ref={triggerRef}
+        className={`picker-btn${value ? '' : ' is-empty'}`}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        disabled={disabled}
+        onClick={() => (open ? close(true) : openMenu())}
+        onKeyDown={(e) => {
+          if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+            // Open on the arrow itself, like a native select; the first painted
+            // row is focused by the effect above.
+            e.preventDefault();
+            if (!open) openMenu();
+          }
+        }}
+      >
+        <span>{value || 'Select gender'}</span>
+        <SfChevronDown className={open ? 'is-open' : undefined} />
+      </button>
+      {open && (
+        <ul
+          className="picker-menu"
+          role="listbox"
+          aria-label="Gender"
+          onKeyDown={(e) => {
+            const last = GENDER_OPTIONS.length - 1;
+            switch (e.key) {
+              case 'ArrowDown':
+                e.preventDefault();
+                setActive((i) => (i >= last ? 0 : i + 1));
+                break;
+              case 'ArrowUp':
+                e.preventDefault();
+                setActive((i) => (i <= 0 ? last : i - 1));
+                break;
+              case 'Home':
+                e.preventDefault();
+                setActive(0);
+                break;
+              case 'End':
+                e.preventDefault();
+                setActive(last);
+                break;
+              case 'Tab':
+                // Leaving the list is a dismissal, not a choice.
+                close(false);
+                break;
+            }
+          }}
+        >
+          {GENDER_OPTIONS.map((o, i) => {
+            const selected = value === o.value;
+            return (
+              <li key={o.value}>
+                <button
+                  type="button"
+                  role="option"
+                  aria-selected={selected}
+                  tabIndex={-1}
+                  ref={(el) => { optionRefs.current[i] = el; }}
+                  className={`picker-option${selected ? ' is-selected' : ''}${i === active ? ' is-active' : ''}`}
+                  onMouseEnter={() => setActive(i)}
+                  onClick={() => choose(o.value)}
+                >
+                  <span>{o.label}</span>
+                  {/* The same radio the Tirbeo sheets use to show a choice. */}
+                  <span className="picker-radio" aria-hidden>
+                    <span />
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 export const SignupStep2: React.FC<SignupStep2Props> = ({
-  gender, setGender, dob, setDob, jobRole, setJobRole, jobCompany, setJobCompany, jobPlace, setJobPlace, jobStartedOn, setJobStartedOn,
+  gender, setGender, dob, setDob,
   profilePic, fileInputRef, onFileSelect, onRemoveProfilePic, errors, touched, handleBlur, isSubmitting, step2Complete, onSubmit,
 }) => {
-  const workValue: Record<WorkKey, string> = { jobRole, jobCompany, jobPlace, jobStartedOn };
-  const workSetter: Record<WorkKey, (v: string) => void> = {
-    jobRole: setJobRole, jobCompany: setJobCompany, jobPlace: setJobPlace, jobStartedOn: setJobStartedOn,
-  };
   const genderError = touched.gender ? errors.gender : undefined;
 
   const parsed = parseDob(dob);
@@ -156,23 +292,23 @@ export const SignupStep2: React.FC<SignupStep2Props> = ({
         </p>
       </div>
 
-      {/* Gender */}
+      {/* Gender — a themed listbox rather than the UA's native select menu. */}
       <div>
-        <SelectField
-          label="Gender"
+        <GenderPicker
           value={gender}
-          onChange={(v) => { if (!v) return; setGender(v); handleBlur('gender'); }}
-          options={[{ value: '', label: 'Select gender' }, ...GENDER_OPTIONS]}
+          onChange={(next) => { if (!next) return; setGender(next); }}
+          onCommit={() => handleBlur('gender')}
+          disabled={isSubmitting}
         />
         {genderError && (
           <p role="alert" className="tb-hint tb-error">{genderError}</p>
         )}
       </div>
 
-      {/* Date of birth — three grouped selects composing one ISO value. */}
+      {/* Date of birth — three separate plates composing one ISO value. */}
       <div>
         <span className="tb-label">Date of birth</span>
-        <div className="dob-group">
+        <div className={`dob-plate${dobError ? ' is-invalid' : ''}`}>
           <div className="dob-cell">
             <select
               aria-label="Birth month"
@@ -224,66 +360,11 @@ export const SignupStep2: React.FC<SignupStep2Props> = ({
         )}
       </div>
 
-      {/* Work — collapsed by default; same four questions as the settings
-          app's "Personal details → Work" sheet. Optional; updateable later. */}
-      <details className="work-box">
-        <summary>
-          <span>
-            Work details <em>Optional</em>
-          </span>
-          <SfChevronDown />
-        </summary>
-        <div className="work-body">
-          {WORK_KEYS.map((key) =>
-            key === 'jobStartedOn' ? (
-              <Field
-                key={key}
-                label={WORK_FIELDS_LABEL[key]}
-                placeholder={WORK_FIELDS_PLACEHOLDER[key]}
-                value={workValue[key]}
-                onChange={(e) => workSetter[key](e.target.value)}
-                onBlur={() => handleBlur(key)}
-                maxLength={10}
-                disabled={isSubmitting}
-                error={touched[key] ? errors[key] : undefined}
-              />
-            ) : (
-              <TextAreaField
-                key={key}
-                label={WORK_FIELDS_LABEL[key]}
-                placeholder={WORK_FIELDS_PLACEHOLDER[key]}
-                value={workValue[key]}
-                onChange={(e) => workSetter[key](e.target.value)}
-                onBlur={() => handleBlur(key)}
-                maxLength={120}
-                disabled={isSubmitting}
-                error={touched[key] ? errors[key] : undefined}
-              />
-            ),
-          )}
-        </div>
-      </details>
-
       <PrimaryButton type="submit" disabled={!step2Complete} loading={isSubmitting}>
         Next
       </PrimaryButton>
     </form>
   );
-};
-
-/* Work field labels/placeholders kept inline so the optional block stays calm;
-   sourced from the shared profile-fields contract. */
-const WORK_FIELDS_LABEL: Record<WorkKey, string> = {
-  jobRole: 'Job title',
-  jobCompany: 'Company',
-  jobPlace: 'Work location',
-  jobStartedOn: 'Started in',
-};
-const WORK_FIELDS_PLACEHOLDER: Record<WorkKey, string> = {
-  jobRole: 'Product engineer',
-  jobCompany: 'Tirbeo',
-  jobPlace: 'Kathmandu, Nepal',
-  jobStartedOn: '2022',
 };
 
 SignupStep2.displayName = 'SignupStep2';
