@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import { DisplayAvatarPlate as SymbolAvatarPlaceholder, DisplayTrash as SymbolTrash, SfCamera, SfChevronDown } from '@tirbeo/design-tokens';
+import { DisplayAvatarPlate as SymbolAvatarPlaceholder, DisplayTrash as SymbolTrash, SfCamera, SfCheckmark, SfChevronDown } from '@tirbeo/design-tokens';
 
 /* The plate and the badge are display-size targets, not glyphs in a sentence,
    so they take their box from CSS instead of the line. */
@@ -62,12 +62,8 @@ function daysFor(m: number, y: number) {
 
 const YEARS = Array.from({ length: MAX_AGE_YEAR - MIN_AGE_YEAR + 1 }, (_, i) => MAX_AGE_YEAR - i);
 
-/**
- * A theme picker: a plate that shows the current answer and opens a list.
- * Native selects are kept for date of birth (three cells read faster than one
- * long list), so this is only used where the list is short and the answer is
- * a single word — gender.
- */
+/** Gender — Tirbeo design-system sheet: Sheet + SheetOption + SheetActions
+ *  (the same composition MyProfile's settings sheets use), staged until Done. */
 function GenderPicker({
   value,
   onChange,
@@ -80,23 +76,95 @@ function GenderPicker({
   disabled?: boolean;
 }) {
   const [open, setOpen] = useState(false);
-  const [active, setActive] = useState(0);
+  const [staged, setStaged] = useState(value);
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
+
+  const openSheet = () => {
+    setStaged(value);
+    setOpen(true);
+  };
+
+  const done = () => {
+    if (!staged) return;
+    onChange(staged);
+    onCommit();
+    setOpen(false);
+    requestAnimationFrame(() => triggerRef.current?.focus());
+  };
+
+  return (
+    <div className="picker">
+      <span className="tb-label">Gender</span>
+      <button
+        type="button"
+        ref={triggerRef}
+        className={`picker-btn${value ? '' : ' is-empty'}`}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        disabled={disabled}
+        onClick={openSheet}
+      >
+        <span>{value || 'Select gender'}</span>
+        <SfChevronDown />
+      </button>
+      {open && (
+        <Sheet
+          title="Gender"
+          description="Choose one — it lands when you tap Done."
+          onClose={() => setOpen(false)}
+          footer={
+            <SheetActions
+              cancelLabel="Cancel"
+              confirmLabel="Done"
+              disabled={!staged}
+              onCancel={() => setOpen(false)}
+              onConfirm={done}
+            />
+          }
+        >
+          <div className="-mx-4 list-divide sm:-mx-5" role="radiogroup" aria-label="Gender">
+            {GENDER_OPTIONS.map((o) => (
+              <SheetOption
+                key={o.value}
+                selected={staged === o.value}
+                onClick={() => setStaged(o.value)}
+              >
+                {o.label}
+              </SheetOption>
+            ))}
+          </div>
+        </Sheet>
+      )}
+    </div>
+  );
+}
+
+/** One DOB field as a custom inline dropdown — flush menu under the cell. */
+function DobDropdown({
+  label,
+  placeholder,
+  options,
+  value,
+  disabled,
+  abbreviate,
+  onSelect,
+}: {
+  label: string;
+  placeholder: string;
+  options: { value: string; label: string }[];
+  value: string;
+  disabled?: boolean;
+  abbreviate?: boolean;
+  onSelect: (next: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement | null>(null);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
-  const optionRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const listRef = useRef<HTMLUListElement | null>(null);
 
-  /* Closing by keyboard or by choosing an answer hands focus back to the
-     trigger; closing because the pointer went elsewhere leaves focus alone. */
   const close = (refocus = true) => {
     setOpen(false);
     if (refocus) requestAnimationFrame(() => triggerRef.current?.focus());
-  };
-
-  const openMenu = () => {
-    // Open on the current answer when there is one, otherwise on the first row.
-    const selected = GENDER_OPTIONS.findIndex((o) => o.value === value);
-    setActive(selected >= 0 ? selected : 0);
-    setOpen(true);
   };
 
   useEffect(() => {
@@ -109,80 +177,45 @@ function GenderPicker({
     };
     document.addEventListener('pointerdown', onDown);
     document.addEventListener('keydown', onKey);
+    requestAnimationFrame(() => {
+      listRef.current
+        ?.querySelector('[aria-selected="true"]')
+        ?.scrollIntoView({ block: 'center' });
+      (listRef.current?.querySelector('[aria-selected="true"]') as HTMLElement | null)?.focus();
+    });
     return () => {
       document.removeEventListener('pointerdown', onDown);
       document.removeEventListener('keydown', onKey);
     };
   }, [open]);
 
-  // Focus follows the highlighted row, so the list is walked with the arrow
-  // keys the way a native menu is.
-  useEffect(() => {
-    if (open) optionRefs.current[active]?.focus();
-  }, [open, active]);
-
-  const choose = (next: string) => {
-    onChange(next);
-    onCommit();
-    close(true);
-  };
+  const current = options.find((o) => o.value === value);
 
   return (
-    <div className="picker" ref={rootRef}>
-      <span className="tb-label">Gender</span>
+    <div className="dob-dropdown" ref={rootRef}>
       <button
         type="button"
         ref={triggerRef}
-        className={`picker-btn${value ? '' : ' is-empty'}`}
+        aria-label={label}
         aria-haspopup="listbox"
         aria-expanded={open}
         disabled={disabled}
-        onClick={() => (open ? close(true) : openMenu())}
+        className={`dob-select-btn${value ? '' : ' is-empty'}`}
+        onClick={() => (open ? close(true) : setOpen(true))}
         onKeyDown={(e) => {
-          if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-            // Open on the arrow itself, like a native select; the first painted
-            // row is focused by the effect above.
+          if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && !open) {
             e.preventDefault();
-            if (!open) openMenu();
+            setOpen(true);
           }
         }}
       >
-        <span>{value || 'Select gender'}</span>
+        <span>{current ? (abbreviate ? current.label.slice(0, 3) : current.label) : placeholder}</span>
         <SfChevronDown className={open ? 'is-open' : undefined} />
       </button>
       {open && (
-        <ul
-          className="picker-menu"
-          role="listbox"
-          aria-label="Gender"
-          onKeyDown={(e) => {
-            const last = GENDER_OPTIONS.length - 1;
-            switch (e.key) {
-              case 'ArrowDown':
-                e.preventDefault();
-                setActive((i) => (i >= last ? 0 : i + 1));
-                break;
-              case 'ArrowUp':
-                e.preventDefault();
-                setActive((i) => (i <= 0 ? last : i - 1));
-                break;
-              case 'Home':
-                e.preventDefault();
-                setActive(0);
-                break;
-              case 'End':
-                e.preventDefault();
-                setActive(last);
-                break;
-              case 'Tab':
-                // Leaving the list is a dismissal, not a choice.
-                close(false);
-                break;
-            }
-          }}
-        >
-          {GENDER_OPTIONS.map((o, i) => {
-            const selected = value === o.value;
+        <ul className="dob-menu" role="listbox" aria-label={label} ref={listRef}>
+          {options.map((o) => {
+            const selected = o.value === value;
             return (
               <li key={o.value}>
                 <button
@@ -190,16 +223,11 @@ function GenderPicker({
                   role="option"
                   aria-selected={selected}
                   tabIndex={-1}
-                  ref={(el) => { optionRefs.current[i] = el; }}
-                  className={`picker-option${selected ? ' is-selected' : ''}${i === active ? ' is-active' : ''}`}
-                  onMouseEnter={() => setActive(i)}
-                  onClick={() => choose(o.value)}
+                  className={`dob-option${selected ? ' is-selected' : ''}`}
+                  onClick={() => { onSelect(o.value); close(true); }}
                 >
                   <span>{o.label}</span>
-                  {/* The same radio the Tirbeo sheets use to show a choice. */}
-                  <span className="picker-radio" aria-hidden>
-                    <span />
-                  </span>
+                  {selected && <SfCheckmark className="dob-check" />}
                 </button>
               </li>
             );
@@ -223,6 +251,7 @@ export const SignupStep2: React.FC<SignupStep2Props> = ({
   const [mSel, setMSel] = useState(parsed.month >= 0 ? String(parsed.month) : '');
   const [dSel, setDSel] = useState(parsed.day ? String(parsed.day) : '');
   const [ySel, setYSel] = useState(parsed.year ? String(parsed.year) : '');
+  const [dobAttempted, setDobAttempted] = useState(false);
 
   const month = mSel === '' ? -1 : Number(mSel);
   const year = ySel === '' ? 0 : Number(ySel);
@@ -239,60 +268,64 @@ export const SignupStep2: React.FC<SignupStep2Props> = ({
   };
 
   const dayCount = daysFor(month, year);
-  // dobError is read live from the canonical value once touched, so a partially
-  // built date never shows a premature "required" while the picker is mid-use.
-  const dobError = touched.dob ? validateDob(dob) : undefined;
+  // "Required" shows only when it's actually needed: after a Next attempt
+  // (or a parent validation error), and never while a date is half-picked —
+  // blurring the first DOB select must not shout while the other two are next.
+  const dobStarted = mSel !== '' || dSel !== '' || ySel !== '';
+  const dobError = dobStarted ? undefined : dobAttempted || errors.dob ? validateDob(dob) : undefined;
 
   return (
-    <form onSubmit={onSubmit} className="signup-fields" noValidate>
-      {/* Avatar picker — the plate shows the photo, the overlay carries the
-          camera action and a trash badge removes it. */}
-      <div className="avatar-pick">
-        <div className="avatar-plate">
-          {profilePic ? (
-            <img src={profilePic} alt="Profile" className="size-full object-cover" />
-          ) : (
-            <SymbolAvatarPlaceholder className="avatar-ph" />
-          )}
+    <form
+      onSubmit={(e) => { setDobAttempted(true); onSubmit(e); }}
+      className="signup-fields"
+      noValidate
+    >
+      {/* Profile photo — Tirbeo style (like MyProfile): tappable circle
+          avatar with a camera badge; tap anywhere on it to pick/change. */}
+      <div className="ig-profile">
+        <button
+          type="button"
+          onClick={() => fileInputRef.current?.click()}
+          disabled={isSubmitting}
+          aria-label={profilePic ? 'Change profile photo' : 'Add profile photo'}
+          className="ig-avatar-btn"
+        >
+          <span className="ig-avatar" aria-hidden="true">
+            {profilePic ? (
+              <img src={profilePic} alt="" className="size-full object-cover" />
+            ) : (
+              <SymbolAvatarPlaceholder className="avatar-ph" />
+            )}
+          </span>
+          <span className="ig-avatar-badge" aria-hidden="true">
+            <SfCamera />
+          </span>
+        </button>
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept="image/jpeg,image/png,image/gif,image/webp"
+          onChange={onFileSelect}
+          disabled={isSubmitting}
+          className="hidden"
+        />
+        <p className="ig-avatar-title">Profile photo</p>
+        <p className="ig-avatar-hint">Square • JPG, PNG or WebP • 5 MB — optional</p>
+        {profilePic && (
           <button
             type="button"
-            onClick={() => fileInputRef.current?.click()}
+            onClick={onRemoveProfilePic}
             disabled={isSubmitting}
-            aria-label={profilePic ? 'Change profile photo' : 'Upload profile photo'}
-            className="avatar-cta"
+            aria-label="Remove profile photo"
+            className="ig-remove"
           >
-            <span>
-              <SfCamera />
-              {profilePic ? 'Change' : 'Upload'}
-            </span>
+            <SymbolTrash />
+            Remove picture
           </button>
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="image/jpeg,image/png,image/gif,image/webp"
-            onChange={onFileSelect}
-            disabled={isSubmitting}
-            className="hidden"
-          />
-          {profilePic && (
-            <button
-              type="button"
-              onClick={onRemoveProfilePic}
-              disabled={isSubmitting}
-              aria-label="Remove profile photo"
-              className="avatar-x"
-            >
-              <SymbolTrash />
-            </button>
-          )}
-        </div>
-        <p className="avatar-cap">
-          Profile photo
-          <span>Square • JPG PNG WebP • 5 MB — optional</span>
-        </p>
+        )}
       </div>
 
-      {/* Gender — a themed listbox rather than the UA's native select menu. */}
+      {/* Gender — full-width dropdown (IG-flat field + option list). */}
       <div>
         <GenderPicker
           value={gender}
@@ -305,54 +338,41 @@ export const SignupStep2: React.FC<SignupStep2Props> = ({
         )}
       </div>
 
-      {/* Date of birth — three separate plates composing one ISO value. */}
+      {/* Date of birth — hint, then inline Month/Day/Year dropdown fields. */}
       <div>
         <span className="tb-label">Date of birth</span>
+        <p className="ig-dob-hint">This helps make sure you have the right experience for your age.</p>
         <div className={`dob-plate${dobError ? ' is-invalid' : ''}`}>
           <div className="dob-cell">
-            <select
-              aria-label="Birth month"
-              className={mSel === '' ? 'placeholder' : ''}
+            <DobDropdown
+              label="Birth month"
+              placeholder="Month"
+              options={MONTHS.map((m, i) => ({ value: String(i), label: m }))}
               value={mSel}
-              onChange={(e) => commit(e.target.value === '' ? -1 : Number(e.target.value), day, year)}
-              onBlur={() => handleBlur('dob')}
-            >
-              <option value="">Month</option>
-              {MONTHS.map((m, i) => (
-                <option key={m} value={String(i)}>{m}</option>
-              ))}
-            </select>
-            <SfChevronDown />
+              abbreviate
+              disabled={isSubmitting}
+              onSelect={(v) => { commit(Number(v), day, year); handleBlur('dob'); }}
+            />
           </div>
           <div className="dob-cell">
-            <select
-              aria-label="Birth day"
-              className={dSel === '' ? 'placeholder' : ''}
+            <DobDropdown
+              label="Birth day"
+              placeholder="Day"
+              options={Array.from({ length: dayCount }, (_, i) => ({ value: String(i + 1), label: String(i + 1) }))}
               value={dSel}
-              onChange={(e) => commit(month, e.target.value === '' ? 0 : Number(e.target.value), year)}
-              onBlur={() => handleBlur('dob')}
-            >
-              <option value="">Day</option>
-              {Array.from({ length: dayCount }, (_, i) => i + 1).map((d) => (
-                <option key={d} value={String(d)}>{d}</option>
-              ))}
-            </select>
-            <SfChevronDown />
+              disabled={isSubmitting}
+              onSelect={(v) => { commit(month, Number(v), year); handleBlur('dob'); }}
+            />
           </div>
           <div className="dob-cell">
-            <select
-              aria-label="Birth year"
-              className={ySel === '' ? 'placeholder' : ''}
+            <DobDropdown
+              label="Birth year"
+              placeholder="Year"
+              options={YEARS.map((y) => ({ value: String(y), label: String(y) }))}
               value={ySel}
-              onChange={(e) => commit(month, day, e.target.value === '' ? 0 : Number(e.target.value))}
-              onBlur={() => handleBlur('dob')}
-            >
-              <option value="">Year</option>
-              {YEARS.map((y) => (
-                <option key={y} value={String(y)}>{y}</option>
-              ))}
-            </select>
-            <SfChevronDown />
+              disabled={isSubmitting}
+              onSelect={(v) => { commit(month, day, Number(v)); handleBlur('dob'); }}
+            />
           </div>
         </div>
         {dobError && (

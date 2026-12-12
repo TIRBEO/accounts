@@ -600,8 +600,10 @@ export function useAuthForm(onShowToast: (msg: string, type: ToastType) => void)
         error = validateUsername(value);
         break;
       case 'password': {
-        const { error: pwError } = validatePassword(value);
-        error = pwError;
+        // Login never applies signup strength rules: an existing password can
+        // be short or simple, and wrong credentials are reported by the
+        // server notice ("Invalid email or password"), not a strength hint.
+        error = mode === 'login' ? (value ? undefined : 'Password is required') : validatePassword(value).error;
         break;
       }
       case 'confirmPassword':
@@ -631,7 +633,7 @@ export function useAuthForm(onShowToast: (msg: string, type: ToastType) => void)
     }
     setErrors(prev => ({ ...prev, [field]: error }));
     return error;
-  }, [password]);
+  }, [password, mode]);
 
   const handleBlur = (field: string) => {
     try {

@@ -65,7 +65,8 @@ export const LoginEmail: React.FC<LoginEmailProps> = ({
   captcha,
   captchaPending,
 }) => {
-  const showPasswordError = touched.password && errors.password;
+  // No field-level password error on login (no strength rules, no stale
+  // signup errors): wrong credentials surface once, as the server notice.
   /* A confirmed "no account" from the address lookup — authoritative, so the
      forgot/more-options/submit paths short-circuit and the field carries the
      one message about it. */
@@ -115,7 +116,6 @@ export const LoginEmail: React.FC<LoginEmailProps> = ({
         autoComplete="current-password"
         shown={showPassword}
         onToggleShown={() => setShowPassword(!showPassword)}
-        error={showPasswordError ? errors.password : undefined}
         labelAction={
           <button
             type="button"

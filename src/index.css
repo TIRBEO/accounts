@@ -1,127 +1,14 @@
 @import "tailwindcss";
+@import "@tirbeo/design-tokens/tokens.css";
 
-/* ═══════════════════════════════════════════════════════════════════════
-   Tirbeo Accounts — the tirbeo.com theme, shared verbatim with the landing
-   app (apps/landing/app/globals.css). Apple grouped palette, light + dark:
-   #1c1c1e charcoal canvas, #2c2c2e grouped plates, #f2f2f7 daylight canvas,
-   white plates, iOS systemBlue as the only action colour, system font stack.
+/* Tirbeo Accounts theme. The palette comes from the Tirbeo token package
+   (@tirbeo/design-tokens/tokens.css), imported above; this file only maps
+   utility classes onto those tokens and adds the shadcn-style aliases. */
 
-   The scheme is driven by <html data-theme="dark|light"> (set pre-paint by
-   the boot script in index.html), not by a media query.
-   ═══════════════════════════════════════════════════════════════════════ */
-
-:root,
-:root[data-theme="dark"] {
-  color-scheme: dark;
-
-  /* Canonical landing tokens — Threads×Apple monochrome. */
-  --bg: #1c1d20;
-  --card: #232529;
-  --surface: #232529;
-  --surface-2: #2a2c31;
-  --surface-3: #33353b;
-  --fg: #f5f6f8;
-  --muted: #a5a8af;
-  --link: #5cb8ff;
-  --text-2: #f5f6f8;
-  --text-3: #a5a8af;
-  --text-4: #8f939b;
-  --placeholder: #8f939b;
-  --border: #35373d;
-  --border-strong: #44474e;
-  --divider: #35373d;
-  --hover: #2b2d32;
-  --accent: #0095f6;
-  --accent-hover: #1877f2;
-  --accent-press: #1877f2;
-  --accent-text: #5cb8ff;
-  --accent-fg: #ffffff;
-  /* Filled-button plate: Instagram blue with a white label. */
-  --accent-solid: #0064e0;
-  --accent-solid-hover: #0a5ac9;
-  --danger: #ed4956;
-  --danger-hover: #e04a50;
-  --danger-text: #ff6b75;
-  /* The deletion clock: a deeper red than the general danger ink. */
-  --danger-deep: #d92d20;
-  --success: #1cd14f;
-  --warn: #ffd60a;
-  --stack-sans: -apple-system, BlinkMacSystemFont, ui-sans-serif, system-ui, "Segoe UI", Roboto,
-    Helvetica, Arial, sans-serif;
-  --stack-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
-    "Liberation Mono", monospace;
-  --scrim: rgb(0 0 0 / 65%);
-  --field: #272a2e;
-  --fill: #2b2d32;
-  --fill-hover: #36393e;
-  --fill-press: #41444a;
-  --hairline: #35373d;
-  --glass: rgba(28, 29, 32, 0.85);
-  --glass-2: rgba(28, 29, 32, 0.92);
-  --glass-3: #232529;
-  --ambient: rgba(255, 255, 255, 0.04);
-  --faint: rgba(255, 255, 255, 0.05);
-  --rail: #1c1d20;
-  --shadow-ambient: 0 1px 2px rgb(0 0 0 / 40%), 0 10px 26px -18px rgb(0 0 0 / 55%);
-  --shadow-card: 0 1px 2px rgb(0 0 0 / 35%), 0 2px 6px -1px rgb(0 0 0 / 22%),
-    0 18px 44px -22px rgb(0 0 0 / 60%);
-  --shadow-pop: 0 1px 2px rgb(0 0 0 / 35%), 0 14px 40px -12px rgb(0 0 0 / 62%);
-  --shadow-sheet: 0 -24px 70px -14px rgb(0 0 0 / 70%);
-
-  /* Accounts-only tokens */
-  --surface-hover: #36393e;
-  --field-focus: #2e3136;
-  --field-hover: #2a2d31;
-  --autofill-fill: #2a2d31;
-  --border-hover: #4c5058;
-  --track: #44474e;
-  --accent-soft: rgba(0, 149, 246, 0.15);
-  --accent-soft-ring: rgba(0, 149, 246, 0.35);
-  --ig: #f5f5f5;
-  --ig-hover: #ffffff;
-  --ig-press: #dcdce0;
-  --btn-label: rgba(17, 17, 17, 0.85);
-  --accent-2: #f5f5f5;
-  --accent-2-hover: #ffffff;
-  --accent-2-press: #dcdce0;
-  --success-text: #1cd14f;
-  --warn-text: #ffd60a;
-  --ring: var(--accent);
-  --focus-ring: #0095f6;
-  --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-exit: cubic-bezier(0.32, 0, 0.67, 0);
-  --ink: #ffffff;
-  --ink-fg: #000000;
-  --btn-line: #3c3c3c;
-  --btn-line-hover: #4f4f4f;
-  --btn-disabled-bg: rgba(255, 255, 255, 0.12);
-  --btn-disabled-fg: rgba(255, 255, 255, 0.45);
-  /* Instagram's button language: flat fills, 8px corners, no glow. Values are
-     the same ones myprofile/app/globals.css ships, so a primary action is the
-     identical blue in both apps. */
-  --ig-btn: #0064e0;
-  --ig-btn-hover: #0a5ac9;
-  --ig-btn-press: #0052b3;
-  --ig-btn-fg: #ffffff;
-  --ig-btn-disabled: #123a66;
-  --ig-btn-disabled-fg: rgba(255, 255, 255, 0.58);
-  --ig-btn-2: #2a2a2a;
-  --ig-btn-2-hover: #333333;
-  --ig-btn-2-fg: #f5f5f5;
-
-  /* Premium layer — flat plate (no hue), neutral focus ring. */
-  --plate: #232529;
-  --plate-edge: 0 0 0 0 rgba(0, 0, 0, 0);
-  --glow-a: radial-gradient(1200px 620px at 50% -12%, rgb(255 255 255 / 5%), transparent 72%);
-  --glow-b: none;
-  --accent-glow: rgba(0, 149, 246, 0.35);
-  --btn-primary-bg: #0095f6;
-  --btn-primary-bg-hover: #1877f2;
-  --focus-glow: 0 0 0 0 rgba(0, 149, 246, 0);
-  --press-shade: rgba(0, 0, 0, 0.28);
-  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-
-  /* shadcn-style aliases */
+/* shadcn-style aliases — the same names the accounts app exposes,
+   mapped onto the Tirbeo tokens from @tirbeo/design-tokens/tokens.css so both
+   apps render the same plate. */
+:root {
   --background: var(--bg);
   --foreground: var(--fg);
   --card-foreground: var(--fg);
@@ -134,123 +21,9 @@
   --muted-foreground: var(--muted);
   --accent-foreground: var(--accent-fg);
   --destructive: var(--danger);
-  --destructive-foreground: #ffffff;
+  --destructive-foreground: var(--accent-fg);
   --input: var(--field);
-  --ring-color: var(--accent);
-  --radius: 12px;
-}
-
-:root[data-theme="light"] {
-  color-scheme: light;
-
-  --bg: #f5f6f8;
-  --card: #ffffff;
-  --surface: #ffffff;
-  --surface-2: #f7f8fa;
-  --surface-3: #eceef1;
-  --fg: #1b1d21;
-  --muted: #5b6068;
-  --link: #0064c8;
-  --text-2: #1b1d21;
-  --text-3: #5f646c;
-  --text-4: #7d838c;
-  --placeholder: #787e87;
-  --border: #e2e5e9;
-  --border-strong: #cbd0d6;
-  --divider: #e2e5e9;
-  --hover: #eef0f3;
-  --accent: #0095f6;
-  --accent-hover: #1877f2;
-  --accent-press: #1877f2;
-  --accent-text: #0064c8;
-  --accent-fg: #ffffff;
-  --accent-solid: #0064e0;
-  --accent-solid-hover: #0a5ac9;
-  --danger: #ed4956;
-  --danger-hover: #bf2b32;
-  --danger-text: #c0262d;
-  --danger-deep: #a10e17;
-  --success: #177a4f;
-  --warn: #8f5c0d;
-  --scrim: rgb(0 0 0 / 40%);
-  --field: #ffffff;
-  --fill: #eef0f3;
-  --fill-hover: #e3e6ea;
-  --fill-press: #d5d9de;
-  --hairline: #e2e5e9;
-  --glass: rgba(255, 255, 255, 0.9);
-  --glass-2: rgba(255, 255, 255, 0.96);
-  --glass-3: #ffffff;
-  --ambient: rgba(0, 0, 0, 0.04);
-  --faint: rgba(0, 0, 0, 0.05);
-  --rail: #ffffff;
-  --shadow-ambient: 0 1px 2px rgb(0 0 0 / 20%), 0 10px 26px -18px rgb(0 0 0 / 30%);
-  --shadow-card: 0 1px 2px rgb(0 0 0 / 18%), 0 2px 6px -1px rgb(0 0 0 / 12%),
-    0 18px 44px -22px rgb(0 0 0 / 30%);
-  --shadow-pop: 0 1px 2px rgb(0 0 0 / 18%), 0 14px 40px -12px rgb(0 0 0 / 32%);
-  --shadow-sheet: 0 -24px 70px -14px rgb(0 0 0 / 70%);
-
-  --surface-hover: #f1f3f6;
-  --field-focus: #f7f8fa;
-  --field-hover: #f7f8fa;
-  --autofill-fill: #ffffff;
-  --border-hover: #cfd4da;
-  --track: #d9dde2;
-  --accent-soft: rgba(0, 149, 246, 0.10);
-  --accent-soft-ring: rgba(0, 149, 246, 0.28);
-  --ig: #111111;
-  --ig-hover: #000000;
-  --ig-press: #2b2b2b;
-  --btn-label: rgba(255, 255, 255, 0.9);
-  --accent-2: #262626;
-  --accent-2-hover: #000000;
-  --accent-2-press: #3a3a3a;
-  --success-text: #177a4f;
-  --warn-text: #8f5c0d;
   --ring: var(--accent);
-  --focus-ring: #0095f6;
-  --ink: #262626;
-  --ink-fg: #ffffff;
-  --btn-line: #e5e5e5;
-  --btn-line-hover: #cfcfcf;
-  --btn-disabled-bg: rgba(0, 0, 0, 0.08);
-  --btn-disabled-fg: rgba(0, 0, 0, 0.4);
-  --ig-btn: #0064e0;
-  --ig-btn-hover: #0a5ac9;
-  --ig-btn-press: #0052b3;
-  --ig-btn-fg: #ffffff;
-  --ig-btn-disabled: #c7dbf7;
-  --ig-btn-disabled-fg: #5d7599;
-  --ig-btn-2: #ebebeb;
-  --ig-btn-2-hover: #e4e4e4;
-  --ig-btn-2-fg: #171717;
-
-  /* Premium layer — plates stay white here; the lift comes from shadow. */
-  --plate: #ffffff;
-  --plate-edge: 0 0 0 0 rgba(0, 0, 0, 0);
-  --glow-a: radial-gradient(1200px 620px at 50% -12%, #ffffff, transparent 72%);
-  --glow-b: none;
-  --accent-glow: rgba(0, 149, 246, 0.28);
-  --btn-primary-bg: #0095f6;
-  --btn-primary-bg-hover: #1877f2;
-  --focus-glow: 0 0 0 0 rgba(0, 149, 246, 0);
-  --press-shade: rgba(0, 0, 0, 0.06);
-  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-
-  --background: var(--bg);
-  --foreground: var(--fg);
-  --card-foreground: var(--fg);
-  --popover: var(--card);
-  --popover-foreground: var(--fg);
-  --primary: var(--accent);
-  --primary-foreground: var(--accent-fg);
-  --secondary: var(--surface-2);
-  --secondary-foreground: var(--fg);
-  --muted-foreground: var(--muted);
-  --accent-foreground: var(--accent-fg);
-  --destructive: var(--danger);
-  --destructive-foreground: #ffffff;
-  --input: var(--field);
   --ring-color: var(--accent);
 }
 
@@ -330,12 +103,6 @@
   --color-ring: var(--accent);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
-
-  --shadow-ambient: 0 1px 2px rgb(0 0 0 / 40%), 0 10px 26px -18px rgb(0 0 0 / 55%);
-  --shadow-card: 0 1px 2px rgb(0 0 0 / 35%), 0 2px 6px -1px rgb(0 0 0 / 22%),
-    0 18px 44px -22px rgb(0 0 0 / 60%);
-  --shadow-pop: 0 1px 2px rgb(0 0 0 / 35%), 0 14px 40px -12px rgb(0 0 0 / 62%);
-  --shadow-sheet: 0 -24px 70px -14px rgb(0 0 0 / 70%);
 
   --radius-sm: 8px;
   --radius-md: 10px;
@@ -865,8 +632,8 @@
    plate and the label. Half-transparent blue reads as "loading", not "off". */
 .btn-primary:disabled,
 .btn-primary[aria-disabled="true"] {
-  background: var(--ig-btn-disabled);
-  color: var(--ig-btn-disabled-fg);
+  background: rgb(0 149 246 / 0.3);
+  color: rgb(255 255 255 / 0.75);
   opacity: 1;
 }
 
@@ -883,17 +650,17 @@
 }
 
 .btn-primary {
-  background: var(--ig-btn);
-  color: var(--ig-btn-fg);
+  background: #0095f6;
+  color: #ffffff;
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: var(--ig-btn-hover);
+  background: #0082d6;
 }
 
 .btn-primary:active:not(:disabled) {
-  background: var(--ig-btn-press);
-  opacity: 0.7;
+  background: #0077c2;
+  opacity: 0.85;
 }
 
 .btn-secondary {
@@ -973,9 +740,9 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  border-top: 1px solid var(--divider);
-  background: var(--card);
-  padding: 14px 16px calc(14px + env(safe-area-inset-bottom, 0px));
+  /* No border/padding of its own: the Sheet footer wrapper already draws
+     the one hairline divider and spacing — a second one reads as a double line. */
+  padding: 2px 0 0;
 }
 
 .sheet-pill {
@@ -1020,24 +787,24 @@
 }
 
 .sheet-pill-confirm {
-  background: var(--ig-btn);
-  color: var(--ig-btn-fg);
+  background: #0095f6;
+  color: #ffffff;
   font-weight: 600;
 }
 
 .sheet-pill-confirm:hover:not(:disabled) {
-  background: var(--ig-btn-hover);
+  background: #0082d6;
 }
 
 .sheet-pill-confirm:disabled {
-  background: var(--ig-btn-disabled);
-  color: var(--ig-btn-disabled-fg);
+  background: rgb(0 149 246 / 0.3);
+  color: rgb(255 255 255 / 0.75);
   opacity: 1;
 }
 
 .sheet-pill-danger {
-  background: var(--danger-solid, #d93025);
-  color: #fff;
+  background: var(--danger-deep);
+  color: var(--accent-fg);
   font-weight: 700;
 }
 
@@ -1048,7 +815,7 @@
 @media (min-width: 640px) {
   .sheet-actions {
     flex-direction: row;
-    padding: 16px 20px;
+    padding: 2px 0 0;
   }
 
   .sheet-pill {
@@ -1385,29 +1152,48 @@
 }
 
 .wizard-seg.is-done {
-  background: var(--ig);
+  background: var(--accent);
+}
+
+.wizard-seg.is-on {
+  background: var(--accent);
 }
 
 .wizard-back {
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
   min-width: 44px;
   min-height: 44px;
-  padding: 2px 4px 2px 0;
-  border: 0;
-  background: transparent;
+  padding: 7px 14px 7px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-2);
   font-family: inherit;
   font-size: var(--text-footnote);
   line-height: 1.125rem;
   font-weight: 600;
-  color: var(--text-3);
-  transition: color 150ms ease;
+  color: var(--text-2);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 4%);
+  transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease,
+    box-shadow 150ms ease, transform 120ms ease;
 }
 
 .wizard-back:hover {
   color: var(--fg);
+  border-color: var(--border-hover);
+  background: var(--hover);
+}
+
+.wizard-back:active {
+  transform: scale(0.97);
+}
+
+.wizard-back:focus-visible {
+  outline: none;
+  border-color: var(--border-strong);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--fg) 10%, transparent);
 }
 
 .login-card:has(.wizard-rail) .login-head .tb-heading,
@@ -1913,149 +1699,147 @@
    Signup step 2 — avatar, work details, DOB
    ═══════════════════════════════════════════════════════════════════════ */
 
-.avatar-pick {
+/* Instagram style profile: flat, centered circle + blue text link. No card. */
+.ig-profile {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
-  padding: 2px 0;
+  gap: 8px;
+  padding: 4px 0 2px;
+  text-align: center;
 }
 
-.avatar-plate {
+.ig-avatar-btn {
   position: relative;
-  width: 128px;
-  height: 128px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
+  width: 124px;
+  height: 124px;
+  padding: 0;
+  border: 0;
   border-radius: 50%;
-  border: 2px dashed var(--border);
-  background: var(--field);
-  box-shadow: var(--shadow-ambient);
-  transition: border-color 150ms ease, box-shadow 150ms ease;
+  background: transparent;
+  cursor: pointer;
+  transition: transform 160ms ease;
 }
 
-.avatar-plate > img {
+.ig-avatar-btn:hover:not(:disabled) {
+  transform: scale(1.02);
+}
+
+.ig-avatar-btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.ig-avatar-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.ig-avatar-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.ig-avatar {
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  transition: transform 180ms var(--ease-enter);
-}
-
-.avatar-plate:focus-within > img {
-  transform: scale(1.03);
-}
-
-.avatar-ph {
-  width: 60px;
-  height: 60px;
-  color: var(--text-4);
-  opacity: 0.7;
-  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 30%));
-}
-
-.avatar-cta {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  padding-bottom: 12px;
-  border: 0;
-  cursor: pointer;
-}
-
-.avatar-cta > span {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 9px 16px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
   border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--surface);
+  border-radius: 50%;
+  background: var(--surface-2);
+  box-shadow: var(--shadow-ambient);
+}
+
+.ig-avatar-badge {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 2px solid var(--bg);
+  border-radius: 50%;
+  background: var(--surface-2);
   color: var(--fg);
-  font-size: var(--text-subhead);
-  line-height: 1.25rem;
-  font-weight: 500;
-  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
-  text-shadow: 0 1px 2px rgb(0 0 0 / 20%);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+  box-shadow: var(--shadow-ambient);
 }
 
-.avatar-cta > span:active {
-  background: var(--fill-press);
-  border-color: var(--fill-press);
+.ig-avatar-badge svg {
+  width: 15px;
+  height: 15px;
 }
 
-.avatar-cta:hover > span {
-  background: var(--surface-hover);
-  border-color: var(--border-hover);
-  color: var(--text-2);
-}
-
-.avatar-x {
-  position: absolute;
-  right: 10px;
-  top: 10px;
-  width: 40px;
-  height: 40px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--surface);
-  color: var(--text-3);
-  cursor: pointer;
-  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 180ms var(--ease-spring);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-}
-
-.avatar-x:hover {
-  background: var(--surface-hover);
-  border-color: var(--border-hover);
-  color: var(--danger-text);
-}
-
-.avatar-x:active {
-  transform: scale(0.92);
-  background: var(--fill-press);
-}
-
-.avatar-cta > svg,
-.avatar-x > svg {
-  animation: symbol-draw 240ms var(--ease-enter) both;
-}
-
-.avatar-cap {
-  margin: 0;
-  text-align: center;
+.ig-avatar-title {
+  margin: 2px 0 0;
   font-size: var(--text-subhead);
   line-height: 1.25rem;
   font-weight: 600;
-  color: var(--text-2);
+  color: var(--fg);
 }
 
-.avatar-cap span {
-  display: block;
-  margin-top: 2px;
-  font-size: var(--text-caption1);
-  line-height: 1rem;
-  font-weight: 400;
-  color: var(--text-4);
-  text-shadow: 0 1px 1px rgb(0 0 0 / 20%);
-  font-feature-settings: "ss01" on;
+.ig-remove:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
-/* ═══════════════════════════════════════════════════════════════════════
-   Signup step 2 — gender picker, date of birth, work sheet
-   ═══════════════════════════════════════════════════════════════════════ */
+.ig-remove:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
 
-/* ── Gender: a themed listbox, not the UA select menu ─────────────────── */
+.ig-remove {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 2px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--danger-text);
+  font-family: inherit;
+  font-size: var(--text-footnote);
+  line-height: 1.125rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: opacity 150ms ease;
+}
 
+.ig-remove:hover:not(:disabled) {
+  opacity: 0.75;
+}
+
+.ig-remove > svg {
+  width: 15px;
+  height: 15px;
+}
+
+.ig-avatar-hint {
+  margin: 0;
+  max-width: 34ch;
+  font-size: var(--text-footnote);
+  line-height: 1.4;
+  color: var(--text-3);
+  text-wrap: balance;
+}
+
+.ig-avatar > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.avatar-ph {
+  width: 58px;
+  height: 58px;
+  color: var(--text-3);
+  opacity: 0.85;
+}
+
+/* Gender dropdown — plain native-style select: same field as DOB, flush
+   hairline list, checkmark on the current answer. No card, no glow. */
 .picker {
   position: relative;
 }
@@ -2069,35 +1853,35 @@
   height: 48px;
   padding: 0 16px;
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: var(--radius-xl);
   background: transparent;
   color: var(--fg);
-  font: inherit;
+  font-family: inherit;
   font-size: var(--text-body);
-  line-height: 1.375rem;
+  line-height: 1.25rem;
   text-align: left;
   cursor: pointer;
-  transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease,
-    transform 120ms ease;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.picker-btn > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .picker-btn:hover:not(:disabled) {
-  border-color: var(--border-strong);
-  background: color-mix(in srgb, var(--fg) 4%, transparent);
+  border-color: var(--border-hover);
+  background: transparent;
 }
 
-.picker-btn:active:not(:disabled) {
-  transform: scale(0.995);
-}
-
-/* Open and focus stay neutral: the picker is a field, and the app reserves
-   its accent for the one primary action on the screen. */
 .picker-btn:focus-visible,
 .picker-btn[aria-expanded='true'] {
   outline: none;
   border-color: var(--border-strong);
-  background: color-mix(in srgb, var(--fg) 4%, transparent);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--fg) 7%, transparent);
+  background: transparent;
+  box-shadow: none;
 }
 
 .picker-btn:disabled {
@@ -2106,149 +1890,143 @@
 }
 
 .picker-btn.is-empty {
-  color: var(--placeholder);
+  color: var(--text-3);
 }
 
 .picker-btn svg {
   flex: none;
   width: 18px;
   height: 18px;
-  color: var(--text-4);
-  transition: transform 200ms var(--ease-enter), color 160ms ease;
+  color: var(--text-3);
+  transition: transform 180ms ease, color 150ms ease;
 }
 
-.picker-btn:hover:not(:disabled) svg {
-  color: var(--text-3);
+.picker-btn:hover:not(:disabled) svg,
+.picker-btn svg.is-open {
+  color: var(--fg);
 }
 
 .picker-btn svg.is-open {
   transform: rotate(180deg);
-  color: var(--text-2);
-}
-
-/* The open menu is an elevated surface, not a second field: a lifted grey in
-   the dark scheme and clean white in daylight, each with its own soft shadow. */
-.picker-menu {
-  position: absolute;
-  z-index: 30;
-  top: calc(100% + 8px);
-  left: 0;
-  right: 0;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  overflow: hidden;
-  border-radius: 16px;
-  border: 1px solid var(--border);
-  background: var(--card);
-  box-shadow: var(--shadow-pop);
-  transform-origin: top center;
-  animation: picker-in 170ms var(--ease-enter) both;
-}
-
-:root[data-theme="dark"] .picker-menu {
-  border-color: rgb(255 255 255 / 9%);
-  background: #2a2c31;
-  box-shadow: 0 1px 2px rgb(0 0 0 / 50%), 0 22px 52px -16px rgb(0 0 0 / 75%);
-}
-
-:root[data-theme="light"] .picker-menu {
-  border-color: #e2e5e9;
-  background: #ffffff;
-  box-shadow: 0 1px 2px rgb(0 0 0 / 6%), 0 20px 48px -20px rgb(0 0 0 / 32%);
-}
-
-/* Rows follow the Tirbeo sheet recipe (see SheetOption): full-bleed 48px rows,
-   a flat hover tint and a radio on the right — no accent text, no pills. */
-.picker-option {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  width: 100%;
-  min-height: 48px;
-  padding: 12px 16px;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  color: var(--text-2);
-  font: inherit;
-  font-size: var(--text-body);
-  line-height: 1.35;
-  font-weight: 500;
-  text-align: left;
-  cursor: pointer;
-  transition: background-color 140ms ease, color 140ms ease;
-}
-
-.picker-option > span:first-child {
-  flex: 1;
-  min-width: 0;
-}
-
-.picker-option:hover,
-.picker-option.is-active {
-  background: var(--hover);
-}
-
-.picker-option:active {
-  background: var(--field-focus);
-}
-
-.picker-option:focus-visible {
-  outline: none;
-}
-
-.picker-option.is-selected {
-  color: var(--fg);
-}
-
-/* The radio reads the theme's monochrome ink, exactly like the sheets. */
-.picker-radio {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 20px;
-  height: 20px;
-  border: 2px solid var(--track);
-  border-radius: 999px;
-  transition: border-color 150ms ease;
-}
-
-.picker-option:hover .picker-radio {
-  border-color: var(--text-4);
-}
-
-.picker-radio > span {
-  width: 10px;
-  height: 10px;
-  border-radius: 999px;
-  background: var(--ig);
-  transform: scale(0);
-  transition: transform 150ms ease;
-}
-
-.picker-option.is-selected .picker-radio {
-  border-color: var(--ig);
-}
-
-.picker-option.is-selected .picker-radio > span {
-  transform: scale(1);
 }
 
 @keyframes picker-in {
   from {
     opacity: 0;
-    transform: translateY(-6px) scale(0.97);
   }
+}
+
+/* One hairline between sheet rows, inset to the text — the MyProfile
+   list-divide recipe (background layer, so it survives the row hover). */
+.list-divide {
+  --list-inset: 1rem;
+}
+
+@media (min-width: 640px) {
+  .list-divide {
+    --list-inset: 1.25rem;
+  }
+}
+
+.list-divide > * + * {
+  background-image: linear-gradient(var(--divider), var(--divider));
+  background-repeat: no-repeat;
+  background-position: top left;
+  background-size: calc(100% - var(--list-inset)) 1px;
+}
+
+.ig-dob-hint {
+  margin: 0 0 10px;
+  font-size: var(--text-footnote);
+  line-height: 1.4;
+  color: var(--text-3);
 }
 
 /* ── Date of birth: three cells on one plate ──────────────────────────── */
 
 /* Each part of the date is its own plate, so month, day and year read as three
    separate answers rather than one merged control. */
+.dob-dropdown {
+  position: relative;
+  height: 100%;
+}
+
+.dob-menu {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 8px);
+  left: 0;
+  min-width: 168px;
+  max-height: 264px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background: var(--card);
+  box-shadow: var(--shadow-pop);
+  animation: picker-in 140ms ease both;
+}
+
+.dob-plate .dob-cell:last-child .dob-menu {
+  left: auto;
+  right: 0;
+}
+
+
+.dob-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--text-2);
+  font-family: inherit;
+  font-size: var(--text-subhead);
+  line-height: 1.3;
+  font-weight: 400;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.dob-option:hover,
+.dob-option:focus-visible {
+  background: var(--hover);
+  color: var(--fg);
+  outline: none;
+}
+
+.dob-option:active {
+  background: var(--field-focus);
+}
+
+.dob-option.is-selected {
+  color: var(--fg);
+  font-weight: 600;
+}
+
+.dob-check {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--fg);
+}
+
+.dob-select-btn svg.is-open {
+  transform: rotate(180deg);
+  color: var(--fg);
+}
+
 .dob-plate {
   display: grid;
-  grid-template-columns: 1.6fr 1fr 1.1fr;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
 }
 
@@ -2256,62 +2034,74 @@
   position: relative;
   min-width: 0;
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: var(--radius-xl);
   background: transparent;
-  transition: border-color 150ms ease, box-shadow 150ms ease;
+  transition: border-color 150ms ease, background-color 150ms ease;
 }
 
 .dob-cell:hover {
-  border-color: var(--border-strong);
+  border-color: var(--border-hover);
+  background: transparent;
 }
 
 .dob-cell:focus-within {
   border-color: var(--border-strong);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--fg) 7%, transparent);
+  background: transparent;
+}
+
+.dob-cell:focus-within svg {
+  color: var(--fg);
 }
 
 .dob-plate.is-invalid .dob-cell {
   border-color: var(--danger);
 }
 
-.dob-cell select {
-  appearance: none;
-  -webkit-appearance: none;
+.dob-select-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
   width: 100%;
   height: 48px;
-  padding: 0 34px 0 14px;
+  padding: 0 12px 0 14px;
   border: 0;
   background: transparent;
   color: var(--fg);
-  font: inherit;
-  font-size: var(--text-body);
-  line-height: var(--text-body--line-height);
+  font-family: inherit;
+  font-size: var(--text-subhead);
+  line-height: 1.25rem;
+  text-align: left;
   cursor: pointer;
+}
+
+.dob-select-btn > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dob-select-btn.is-empty {
+  color: var(--text-3);
+}
+
+.dob-select-btn:focus-visible {
   outline: none;
 }
 
-.dob-cell select:hover {
-  background: transparent;
-}
-
-.dob-cell select.placeholder {
-  color: var(--placeholder);
-}
-
-.dob-cell select option {
-  background: var(--card);
-  color: var(--fg);
+.dob-select-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
 }
 
 .dob-cell svg {
   pointer-events: none;
-  position: absolute;
-  top: 50%;
-  right: 12px;
-  transform: translateY(-50%);
+  flex: none;
   width: 16px;
   height: 16px;
-  color: var(--text-4);
+  color: var(--text-3);
+  transition: transform 180ms ease, color 150ms ease;
 }
 
 /* Brand mark ink swap — two cuts, one shown per scheme. */
@@ -2338,13 +2128,13 @@
   align-items: center;
   gap: 9px;
   padding: 13px 18px;
-  border: 0;
+  border: 1px solid var(--border);
   border-radius: 8px;
-  background: #262626;
-  box-shadow: 0 4px 16px rgb(0 0 0 / 30%);
+  background: var(--surface-3);
+  box-shadow: var(--shadow-pop);
   font-size: var(--text-subhead);
   line-height: 1.25rem;
-  color: #ffffff;
+  color: var(--fg);
   will-change: transform, opacity;
   animation: toast-in 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
@@ -2540,7 +2330,7 @@ input[type="number"]::-webkit-inner-spin-button {
   inset-block: 0;
   width: 54px;
   border-radius: 999px;
-  background: var(--fg);
+  background: var(--accent);
   animation: rail-sweep 1.15s cubic-bezier(0.45, 0, 0.55, 1) infinite;
 }
 
