@@ -2126,192 +2126,272 @@
   color: var(--text-2);
 }
 
-/* The open menu is an elevated surface, not a second field: a lifted grey in
-   the dark scheme and clean white in daylight, each with its own soft shadow. */
-.picker-menu {
+/* The open menu is a floating plate cut from the Tirbeo design system palette
+   (packages/design-tokens/src/tokens.css): #222222 plate on #1B1B1B ground in
+   the dark scheme, #FFFFFF on #FAFAFA in daylight, #079FEA as the only accent.
+   No decorative borders — the popover shadow alone lifts the plate, and the
+   corners take the 10px card radius. */
+.dd-menu {
+  /* Dark scheme values, straight from the design tokens. */
+  --dd-plate: #222222;
+  --dd-ground: #1b1b1b;
+  --dd-fill: #2a2a2a;
+  --dd-fill-hover: #333333;
+  --dd-well: #2a2a2a;
+  --dd-well-hover: #333333;
+  --dd-well-selected: #3d3d3d;
+  --dd-fg: #f5f5f5;
+  --dd-muted: #a3a3a3;
+  --dd-ink: #f5f5f5;
+  --dd-ink-fg: #1b1b1b;
+  --dd-accent: #079fea;
+  --dd-shadow: 0 12px 32px -12px rgb(0 0 0 / 60%);
+
   position: absolute;
-  z-index: 30;
+  z-index: 40;
   top: calc(100% + 8px);
   left: 0;
   right: 0;
   margin: 0;
-  padding: 0;
-  list-style: none;
-  overflow: hidden;
-  border-radius: 16px;
-  border: 1px solid var(--border);
-  background: var(--card);
-  box-shadow: var(--shadow-pop);
+  padding: 6px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--dd-plate);
+  color: var(--dd-fg);
+  box-shadow: var(--dd-shadow);
   transform-origin: top center;
-  animation: picker-in 170ms var(--ease-enter) both;
+  animation: picker-in 160ms var(--ease-enter) both;
 }
 
-:root[data-theme="dark"] .picker-menu {
-  border-color: rgb(255 255 255 / 9%);
-  background: #2a2c31;
-  box-shadow: 0 1px 2px rgb(0 0 0 / 50%), 0 22px 52px -16px rgb(0 0 0 / 75%);
+:root[data-theme="light"] .dd-menu {
+  --dd-plate: #ffffff;
+  --dd-ground: #fafafa;
+  --dd-fill: #efefef;
+  --dd-fill-hover: #e4e4e4;
+  --dd-well: #f5f5f5;
+  --dd-well-hover: #e4e4e4;
+  --dd-well-selected: #d4d4d4;
+  --dd-fg: #171717;
+  --dd-muted: #6b6b6b;
+  --dd-ink: #171717;
+  --dd-ink-fg: #ffffff;
+  --dd-accent: #079fea;
+  --dd-shadow: 0 12px 32px -12px rgb(18 18 18 / 20%), 0 2px 6px rgb(18 18 18 / 10%);
 }
 
-:root[data-theme="light"] .picker-menu {
-  border-color: #e2e5e9;
-  background: #ffffff;
-  box-shadow: 0 1px 2px rgb(0 0 0 / 6%), 0 20px 48px -20px rgb(0 0 0 / 32%);
-}
-
-/* Rows follow the Tirbeo sheet recipe (see SheetOption): full-bleed 48px rows,
-   a flat hover tint and a radio on the right — no accent text, no pills. */
-.picker-option {
+/* Rows: one flat fill on hover, a stronger fill on the chosen answer. */
+.dd-option {
   display: flex;
   align-items: center;
-  gap: 16px;
+  justify-content: space-between;
+  gap: 12px;
   width: 100%;
-  min-height: 48px;
-  padding: 12px 16px;
+  min-height: 44px;
+  padding: 0 12px;
   border: 0;
-  border-radius: 0;
+  border-radius: 8px;
   background: transparent;
-  color: var(--text-2);
+  color: var(--dd-fg);
   font: inherit;
   font-size: var(--text-body);
   line-height: 1.35;
-  font-weight: 500;
   text-align: left;
   cursor: pointer;
-  transition: background-color 140ms ease, color 140ms ease;
+  transition: background-color 120ms ease;
 }
 
-.picker-option > span:first-child {
-  flex: 1;
-  min-width: 0;
-}
-
-.picker-option:hover,
-.picker-option.is-active {
-  background: var(--hover);
-}
-
-.picker-option:active {
-  background: var(--field-focus);
-}
-
-.picker-option:focus-visible {
+.dd-option:hover,
+.dd-option:focus-visible {
   outline: none;
+  background: var(--dd-fill);
 }
 
-.picker-option.is-selected {
-  color: var(--fg);
+.dd-option:active {
+  background: var(--dd-fill-hover);
 }
 
-/* The radio reads the theme's monochrome ink, exactly like the sheets. */
-.picker-radio {
+.dd-option:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.dd-option.is-selected {
+  background: var(--dd-fill-hover);
+  font-weight: 600;
+}
+
+.dd-check {
   flex: none;
-  display: grid;
-  place-items: center;
-  width: 20px;
-  height: 20px;
-  border: 2px solid var(--track);
-  border-radius: 999px;
-  transition: border-color 150ms ease;
-}
-
-.picker-option:hover .picker-radio {
-  border-color: var(--text-4);
-}
-
-.picker-radio > span {
-  width: 10px;
-  height: 10px;
-  border-radius: 999px;
-  background: var(--ig);
-  transform: scale(0);
-  transition: transform 150ms ease;
-}
-
-.picker-option.is-selected .picker-radio {
-  border-color: var(--ig);
-}
-
-.picker-option.is-selected .picker-radio > span {
-  transform: scale(1);
+  width: 16px;
+  height: 16px;
+  color: var(--dd-fg);
 }
 
 @keyframes picker-in {
   from {
     opacity: 0;
-    transform: translateY(-6px) scale(0.97);
+    transform: translateY(-6px) scale(0.98);
   }
 }
 
-/* ── Date of birth: three cells on one plate ──────────────────────────── */
+/* ── Date dropdown furniture ─────────────────────────────────────────── */
 
-/* Each part of the date is its own plate, so month, day and year read as three
-   separate answers rather than one merged control. */
-.dob-plate {
-  display: grid;
-  grid-template-columns: 1.6fr 1fr 1.1fr;
-  gap: 10px;
+.dd-menu--dob {
+  padding: 14px 14px 12px;
 }
 
-.dob-cell {
-  position: relative;
-  min-width: 0;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: transparent;
-  transition: border-color 150ms ease, box-shadow 150ms ease;
+.dd-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 2px 10px;
 }
 
-.dob-cell:hover {
-  border-color: var(--border-strong);
+.dd-title {
+  font-size: var(--text-caption1);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--dd-muted);
 }
 
-.dob-cell:focus-within {
-  border-color: var(--border-strong);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--fg) 7%, transparent);
+.dd-value {
+  font-size: var(--text-footnote);
+  line-height: 1.1rem;
+  color: var(--dd-muted);
+  font-variant-numeric: tabular-nums;
 }
 
-.dob-plate.is-invalid .dob-cell {
-  border-color: var(--danger);
+.dd-foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  padding-top: 12px;
 }
 
-.dob-cell select {
-  appearance: none;
-  -webkit-appearance: none;
-  width: 100%;
-  height: 48px;
-  padding: 0 34px 0 14px;
+.dd-btn {
+  height: 36px;
+  padding: 0 14px;
   border: 0;
+  border-radius: 999px;
   background: transparent;
-  color: var(--fg);
+  color: var(--dd-muted);
+  font: inherit;
+  font-size: var(--text-footnote);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease, opacity 120ms ease;
+}
+
+.dd-btn:hover:not(:disabled) {
+  background: var(--dd-fill);
+  color: var(--dd-fg);
+}
+
+.dd-btn:focus-visible {
+  outline: 2px solid var(--dd-accent);
+  outline-offset: 2px;
+}
+
+.dd-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* Done is the design system's ink pair: light ink on the dark scheme, dark ink
+   in daylight — the one solid element in the plate. */
+.dd-btn--primary {
+  background: var(--dd-ink);
+  color: var(--dd-ink-fg);
+}
+
+.dd-btn--primary:hover:not(:disabled) {
+  background: var(--dd-ink);
+  color: var(--dd-ink-fg);
+  opacity: 0.88;
+}
+
+/* Wheels — three short scroll columns; the current answer sits in the middle. */
+.dd-wheels {
+  display: grid;
+  grid-template-columns: 1.5fr 0.9fr 1.1fr;
+  gap: 8px;
+}
+
+.dd-wheel {
+  min-width: 0;
+}
+
+.dd-wheel-cap {
+  display: block;
+  margin: 0 0 6px 2px;
+  font-size: var(--text-caption1);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--dd-muted);
+}
+
+.dd-wheel-list {
+  position: relative;
+  height: 176px;
+  padding: 66px 4px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+  border: 0;
+  border-radius: 8px;
+  background: var(--dd-well);
+  mask-image: linear-gradient(to bottom, transparent, #000 14%, #000 86%, transparent);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 14%, #000 86%, transparent);
+}
+
+.dd-wheel-list::-webkit-scrollbar {
+  display: none;
+}
+
+.dd-wheel-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 44px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--dd-muted);
   font: inherit;
   font-size: var(--text-body);
-  line-height: var(--text-body--line-height);
+  line-height: 1;
+  scroll-snap-align: center;
   cursor: pointer;
-  outline: none;
+  transition: background-color 120ms ease, color 120ms ease;
 }
 
-.dob-cell select:hover {
-  background: transparent;
+.dd-wheel-item:hover:not(:disabled) {
+  background: var(--dd-well-hover);
+  color: var(--dd-fg);
 }
 
-.dob-cell select.placeholder {
-  color: var(--placeholder);
+.dd-wheel-item:focus-visible {
+  outline: 2px solid var(--dd-accent);
+  outline-offset: -2px;
 }
 
-.dob-cell select option {
-  background: var(--card);
-  color: var(--fg);
+.dd-wheel-item.is-selected {
+  background: var(--dd-well-selected);
+  color: var(--dd-fg);
+  font-weight: 600;
 }
 
-.dob-cell svg {
-  pointer-events: none;
-  position: absolute;
-  top: 50%;
-  right: 12px;
-  transform: translateY(-50%);
-  width: 16px;
-  height: 16px;
-  color: var(--text-4);
+.dd-error {
+  margin: 4px 0 0;
+  font-size: var(--text-caption1);
+  line-height: 1.1rem;
+  color: var(--danger);
 }
 
 /* Brand mark ink swap — two cuts, one shown per scheme. */
