@@ -45,7 +45,17 @@ function getDashboardUrl(): string {
   const fromEnv =
     (import.meta.env.VITE_DASHBOARD_URL as string | undefined) ||
     (import.meta.env.NEXT_PUBLIC_DASHBOARD_URL as string | undefined);
-  if (fromEnv && (import.meta.env.DEV || !/localhost|127\.0\.0\.1/.test(fromEnv))) return fromEnv.replace(/\/$/, '');
+  // Dev and prod honour opposite values on purpose. A local run must never send
+  // a developer to the live dashboard (an env file copied from production used
+  // to do exactly that), and a production build must never send a real visitor
+  // to loopback. Anything else falls through to the built-in default.
+  if (fromEnv) {
+    const clean = fromEnv.replace(/\/$/, '');
+    const isLoopback = /^(https?:\/\/)?(localhost|127\.0\.0\.1)(:\d+)?/i.test(clean);
+    if (import.meta.env.DEV ? isLoopback : !isLoopback) {
+      return clean.includes('://') ? clean : `http://${clean}`;
+    }
+  }
   return import.meta.env.DEV ? 'http://localhost:3005' : `https://myprofile.${APP_DOMAIN}`;
 }
 

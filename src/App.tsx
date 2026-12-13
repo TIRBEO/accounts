@@ -1,11 +1,10 @@
-import React, { useState, useEffect, useRef, useCallback, type ReactNode, lazy, Suspense } from 'react';
-import { SfCheckmarkCircleFill, SfExclamationmarkCircleFill, SfInfoCircle } from '@tirbeo/design-tokens';
+import { useState, useEffect, useRef, useCallback, type ReactNode, lazy, Suspense } from 'react';
+import { SfCheckmarkCircleFill, SfExclamationmarkCircleFill, SfInfoCircle, SfXmark } from '@tirbeo/design-tokens';
 
 const AuthCard = lazy(() => import('./components/auth/AuthCard').then((m) => ({ default: m.AuthCard })));
 import { SessionGate } from './components/auth/SessionGate';
 import { AuthCardSkeleton } from './components/ui/ig-ui';
 import { CallbackView } from './components/CallbackView';
-import { MagicLinkSentPage } from './components/auth/MagicLinkSentPage';
 import { SplitLoader } from './components/SplitLoader';
 import { RealtimeBanner } from './components/RealtimeBanner';
 import { SiteFooter, SiteHeader } from './components/AppChrome';
@@ -100,7 +99,7 @@ export default function App() {
         setRoutePath(pathRef.current);
         // The auth screens share one mounted app and need no data — flashing
         // the full-screen loader over them reads as a black page.
-        const authSpa = (p: string) => p.startsWith('/magic-sent') || p === '/login' || p === '/signup' || p === '/';
+        const authSpa = (p: string) => p.startsWith('/magic-sent') || p.startsWith('/login') || p.startsWith('/signup') || p === '/';
         if (authSpa(pathRef.current) && authSpa(prev)) return;
         setPageChanging(true);
         setTimeout(() => setPageChanging(false), 300);
@@ -240,6 +239,9 @@ export default function App() {
       {toast && (
         <div key={toast.msg} role="status" className={`tb-toast tb-toast--${toast.type}`}>
           <span aria-hidden="true">{TOAST_ICON[toast.type]}</span><span>{toast.msg}</span>
+          <button type="button" aria-label="Dismiss notification" className="tb-toast-close" onClick={() => setToast(null)}>
+            <SfXmark />
+          </button>
         </div>
       )}
     </div>
@@ -261,9 +263,7 @@ export default function App() {
   return (
     routePath.startsWith('/callback')
       ? page(<CallbackView onToast={showToast} />)
-      : routePath.startsWith('/magic-sent')
-        ? page(<MagicLinkSentPage />)
-        : page(
+      : page(
             <SessionGate>
               <Suspense fallback={<AuthCardSkeleton />}>
                 <AuthCard onSuccessAuth={handleSuccessAuth} onShowToast={showToast} />

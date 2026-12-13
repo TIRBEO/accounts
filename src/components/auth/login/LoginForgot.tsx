@@ -1,28 +1,25 @@
 'use client';
 
 import React from 'react';
-import { Field, FormNotice, PrimaryButton } from '../../ui/ig-ui';
-import { validateEmail } from '../../../lib/validations';
-import { MISSING_COPY } from '../useAuthForm';
+import { Field, FormNotice, PrimaryButton, SecondaryButton } from '../../ui/ig-ui';
 
 interface LoginForgotProps {
   email: string;
-  setEmail: (v: string) => void;
+  onEmailChange?: (value: string) => void;
   errors: Record<string, string | undefined>;
   touched: Record<string, boolean>;
   handleBlur: (field: string) => void;
   isSubmitting: boolean;
-  /** A confirmed "no account" from the address lookup, already on file. */
-  accountMissing?: boolean;
+  /** Seconds until another reset code may be sent (0 = ready). */
+  cooldownRemaining?: number;
   onSubmit: (e: React.FormEvent) => Promise<void> | void;
   onBack: () => void;
   loginNotice?: { msg: string; tone: 'error' | 'success' } | null;
 }
 
 export const LoginForgot: React.FC<LoginForgotProps> = ({
-  email, setEmail, errors, touched, handleBlur, isSubmitting, accountMissing, onSubmit, onBack, loginNotice,
+  email, onEmailChange, errors, touched, handleBlur, isSubmitting, cooldownRemaining = 0, onSubmit, onBack, loginNotice,
 }) => {
-  const showEmailError = touched.email && errors.email;
 
   return (
     <form onSubmit={onSubmit}>
@@ -39,30 +36,27 @@ export const LoginForgot: React.FC<LoginForgotProps> = ({
           label="Email"
           type="email"
           value={email}
-          onChange={(e) => setEmail(e.target.value)}
+          onChange={(e: React.ChangeEvent<HTMLInputElement>) => onEmailChange?.(e.target.value)}
           onBlur={() => handleBlur('email')}
           placeholder="you@example.com"
           autoComplete="email"
-          error={accountMissing ? MISSING_COPY : showEmailError ? errors.email : undefined}
+          error={touched.email ? errors.email : undefined}
         />
 
         <FormNotice notice={loginNotice} />
 
-        {/* The lookup has already answered for this address — a button that
-            would only ask again is a dead end, not a choice. */}
-        <PrimaryButton
-          type="submit"
-          loading={isSubmitting}
-          disabled={!!validateEmail(email) || !!accountMissing}
-        >
-          Send reset code
-        </PrimaryButton>
-      </div>
-
-      <div className="more-ways">
-        <button type="button" className="more-ways-btn" onClick={onBack}>
-          Back to sign in
-        </button>
+        <div className="signup-actions">
+          <SecondaryButton type="button" onClick={onBack}>
+            Back
+          </SecondaryButton>
+          <PrimaryButton
+            type="submit"
+            loading={isSubmitting}
+            disabled={cooldownRemaining > 0}
+          >
+            {cooldownRemaining > 0 ? `Wait ${cooldownRemaining}s` : 'Send reset code'}
+          </PrimaryButton>
+        </div>
       </div>
     </form>
   );

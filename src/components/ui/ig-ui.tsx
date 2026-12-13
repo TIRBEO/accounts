@@ -30,8 +30,25 @@ export function AuthCardSkeleton() {
         <Skeleton className="mx-auto mt-[0.9em] h-[0.85em] w-[84%] rounded-full" />
       </header>
       <div className="login-form space-y-3">
+        {/* OAuth provider row — three equal pill buttons */}
+        <div className="oauth-list">
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="oauth-item">
+              <Skeleton className="size-[22px] rounded-full" />
+              <Skeleton className="mt-1 h-[0.7em] w-[60%] rounded-full" />
+            </div>
+          ))}
+        </div>
+        {/* Divider */}
+        <div className="or-divider flex items-center gap-3" role="separator">
+          <Skeleton className="h-px flex-1 rounded-full" />
+          <Skeleton className="h-[0.7em] w-6 rounded-full" />
+          <Skeleton className="h-px flex-1 rounded-full" />
+        </div>
+        {/* Fields */}
         <Skeleton className="h-12 rounded-lg" />
         <Skeleton className="h-12 rounded-lg" />
+        {/* Submit */}
         <Skeleton className="mt-1 h-11 rounded-lg" />
       </div>
     </div>
@@ -204,7 +221,7 @@ export function AuthShell({
     <div className={cn('login-card animate-fade-in', className)} data-wide={wide || undefined}>
       {(step || onBack) ? (
         <div className="wizard-rail">
-          <div className="wizard-row">
+          <div className={cn('wizard-row', !step && 'wizard-row--back-only')}>
             <div
               className="wizard-segs"
               role="progressbar"
@@ -237,7 +254,7 @@ export function AuthShell({
       ) : null}
       <div className="login-form">
         {children}
-        {footer ? <p className="login-terms">{footer}</p> : null}
+        {footer ? <div className="login-terms">{footer}</div> : null}
       </div>
     </div>
   );

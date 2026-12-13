@@ -3,14 +3,13 @@
 import React from "react";
 // LoginEmail — the whole sign-in screen: two fields, one action, then the
 // alternatives underneath it, quiet.
-import type { LoginStep } from "../../../lib/validations";
+import { validateEmail } from "../../../lib/validations";
+import type { MoreOptionId } from './LoginMoreOptions';
 import {
   Field,
   FormNotice,
   PasswordField,
-  OrDivider,
   PrimaryButton,
-  OAuthRow,
 } from "../../ui/ig-ui";
 
 interface LoginEmailProps {
@@ -35,6 +34,8 @@ interface LoginEmailProps {
   onSubmit: (e: React.FormEvent) => void;
   onForgot: () => void;
   onMoreOptions: () => void;
+  /** Inline choice on the password step; checks the email, then goes. */
+  onMoreOption?: (option: MoreOptionId) => void;
   noAccountEmail?: string | null;
   onCreateAccount?: () => void;
   loginNotice?: { msg: string; tone: "error" | "success" } | null;
@@ -42,6 +43,16 @@ interface LoginEmailProps {
   captcha?: React.ReactNode;
   /** A challenge is pending and hasn't been solved yet — block submit. */
   captchaPending?: boolean;
+  /**
+   * True when the form is the top half of the sign-in hub. The provider
+   * buttons live below it there, so the extra "other ways" link would only
+   * repeat them.
+   */
+  embedded?: boolean;
+  /** Only the email field is asked for on the hub; password comes next. */
+  emailOnly?: boolean;
+  /** Called instead of onSubmit when emailOnly is true. */
+  onContinue?: () => void;
 }
 
 export const LoginEmail: React.FC<LoginEmailProps> = ({
@@ -59,11 +70,15 @@ export const LoginEmail: React.FC<LoginEmailProps> = ({
   onSubmit,
   onForgot,
   onMoreOptions,
+  onMoreOption,
   noAccountEmail,
   onCreateAccount,
   loginNotice,
   captcha,
   captchaPending,
+  embedded = false,
+  emailOnly = false,
+  onContinue,
 }) => {
   // No field-level password error on login (no strength rules, no stale
   // signup errors): wrong credentials surface once, as the server notice.
@@ -72,6 +87,10 @@ export const LoginEmail: React.FC<LoginEmailProps> = ({
      one message about it. */
   const emailMissing =
     !!loginProfile && loginProfile.email === email.trim() && loginProfile.exists === false;
+  /* Recovery is only offered when this address already has a backup email on
+     file; Forgot password already sits by the password field above. */
+  const hasRecovery =
+    !!loginProfile?.hasRecoveryEmail && loginProfile.email === email.trim();
   const offeredSignup = !!noAccountEmail && noAccountEmail === email;
   const noAccount = emailMissing || offeredSignup;
 
@@ -83,77 +102,122 @@ export const LoginEmail: React.FC<LoginEmailProps> = ({
   return (
     <form onSubmit={onSubmit} className="signup-fields">
       <Field
-        label="Email"
+        id="login-email"
+        label={emailOnly ? undefined : 'Email'}
         aria-label="Email"
         type="email"
         value={email}
         onChange={(e) => setEmail(e.target.value)}
-        onBlur={() => handleBlur("email")}
+        onBlur={emailOnly ? undefined : () => handleBlur('email')}
         placeholder="you@example.com"
         autoComplete="email"
-        /* One line says this, not two: the actionable note replaces the plain
-           field error rather than stacking under it. */
-        error={noAccount ? undefined : (touched.email ? errors.email : undefined)}
+        /* On the hub we ask for the address only, with no validation and no
+           error text — the check happens on the next screen. */
+        error={emailOnly ? undefined : (noAccount ? undefined : (touched.email ? errors.email : undefined))}
         hint={
-          noAccount ? (
-            <span className="field-note-danger">
-              No account for this email yet —{' '}
-              <button type="button" onClick={onCreateAccount}>
-                create one
-              </button>
-            </span>
-          ) : undefined
+          emailOnly
+            ? undefined
+            : noAccount ? (
+                <span className="field-note-danger">
+                  No account for this email yet —{' '}
+                  <button type="button" onClick={onCreateAccount}>
+                    create one
+                  </button>
+                </span>
+              ) : undefined
         }
+        containerClassName={emailOnly ? 'auth-hub-email' : undefined}
+        className={emailOnly ? 'h-14 text-[17px]' : undefined}
       />
 
-      <PasswordField
-        label="Password"
-        aria-label="Password"
-        placeholder="Password"
-        value={password}
-        onChange={setPassword}
-        onBlur={() => handleBlur("password")}
-        autoComplete="current-password"
-        shown={showPassword}
-        onToggleShown={() => setShowPassword(!showPassword)}
-        labelAction={
-          <button
-            type="button"
-            className="label-action"
-            onClick={guard(onForgot)}
-            disabled={isSubmitting || emailMissing}
-          >
-            Forgot password?
-          </button>
-        }
-      />
+      {!emailOnly && (
+        <PasswordField
+          label="Password"
+          aria-label="Password"
+          placeholder="Password"
+          value={password}
+          onChange={setPassword}
+          onBlur={() => handleBlur("password")}
+          autoComplete="current-password"
+          shown={showPassword}
+          onToggleShown={() => setShowPassword(!showPassword)}
+          labelAction={
+            <button
+              type="button"
+              className="label-action"
+              onClick={guard(onForgot)}
+              disabled={isSubmitting || emailMissing}
+            >
+              Forgot password?
+            </button>
+          }
+        />
+      )}
 
-      <FormNotice notice={loginNotice} />
+      {!emailOnly && <FormNotice notice={loginNotice} />}
 
       {captcha}
 
       <PrimaryButton
-        type="submit"
+        type={emailOnly ? 'button' : 'submit'}
         loading={isSubmitting}
-        disabled={!email.includes("@") || !password || captchaPending || emailMissing}
+        disabled={
+          emailOnly
+            ? !email.trim()
+            : !!validateEmail(email) || !password || captchaPending || emailMissing
+        }
+        onClick={emailOnly ? onContinue : undefined}
       >
-        Log in
+        {emailOnly || embedded ? 'Continue with email' : 'Log in'}
       </PrimaryButton>
 
-      {/* Everything that is not the one action sits under it on one quiet
-          block: providers, then the inbox-delivered routes. */}
-      <div className="login-alts">
-        <OrDivider label="or" />
-        <OAuthRow disabled={isSubmitting} />
-        <button
-          type="button"
-          className="more-ways-btn"
-          onClick={guard(onMoreOptions)}
-          disabled={isSubmitting || emailMissing}
-        >
-          More ways to sign in
-        </button>
-      </div>
+      {/* "More ways to sign in" is the entry to the inbox routes (code,
+          magic link, forgot password, recovery). It stays off the hub (/login)
+          per request; it lives on the password step (/login/email) instead. */}
+      {!embedded && onMoreOption && (
+        <div className="login-more-inline">
+          <div className="login-more-links">
+            <button
+              type="button"
+              className="more-ways-btn login-more-link"
+              onClick={() => onMoreOption('magic-link')}
+              disabled={isSubmitting || emailMissing}
+            >
+              Magic link
+            </button>
+            {hasRecovery && (
+              <button
+                type="button"
+                className="more-ways-btn login-more-link"
+                onClick={() => onMoreOption('recovery')}
+                disabled={isSubmitting || emailMissing}
+              >
+                Recovery email
+              </button>
+            )}
+            <button
+              type="button"
+              className="more-ways-btn login-more-link"
+              onClick={() => onMoreOption('code')}
+              disabled={isSubmitting || emailMissing}
+            >
+              One-time code
+            </button>
+          </div>
+        </div>
+      )}
+      {!embedded && !onMoreOption && (
+        <div className="more-ways">
+          <button
+            type="button"
+            className="more-ways-btn"
+            onClick={guard(onMoreOptions)}
+            disabled={isSubmitting || emailMissing}
+          >
+            More ways to sign in
+          </button>
+        </div>
+      )}
     </form>
   );
 };

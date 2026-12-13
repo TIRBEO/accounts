@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Field, OrDivider, OAuthRow, PrimaryButton } from '../../ui/ig-ui';
+import { Field, PrimaryButton } from '../../ui/ig-ui';
 import { validateEmail } from '../../../lib/validations';
 
 export const SignupStep1: React.FC<{
@@ -128,14 +128,6 @@ export const SignupStep1: React.FC<{
       <PrimaryButton type="submit" disabled={!step1Complete} loading={isSubmitting}>
         Next
       </PrimaryButton>
-
-      {/* The sign-up form is the action; creating the account with a provider
-          is an alternative to it, so it sits under the one fill — same block
-          the login screen uses. */}
-      <div className="login-alts">
-        <OrDivider label="or" />
-        <OAuthRow disabled={isSubmitting} />
-      </div>
     </form>
   );
 };

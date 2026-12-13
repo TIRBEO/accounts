@@ -1,7 +1,7 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import Cropper, { type Area } from "react-easy-crop";
-import { SfArrowClockwise, SfCheckmark, SfExclamationmarkCircleFill, SfPhoto, SfXmark } from '@tirbeo/design-tokens';
-import { RangeSlider, Spinner } from "./ui/ig-ui";
+import { RotateCcw, RotateCw, SfExclamationmarkCircleFill, SfPhoto } from '@tirbeo/design-tokens';
+import { IconButton, Sheet, SheetActions, Spinner } from "./ui/ig-ui";
 
 interface ImageCropEditorProps {
   imageUrl: string;
@@ -35,17 +35,6 @@ export const ImageCropEditor: React.FC<ImageCropEditorProps> = ({
   const [mediaLoading, setMediaLoading] = useState(true);
   const [mediaError, setMediaError] = useState<string | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
-
-  const onCancelRef = useRef(onCancel);
-  onCancelRef.current = onCancel;
-
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onCancelRef.current();
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
 
   useEffect(() => {
     const image = new Image();
@@ -158,53 +147,40 @@ export const ImageCropEditor: React.FC<ImageCropEditorProps> = ({
   };
 
   return (
-    <div
-      className="image-crop-editor fixed inset-0 z-[300] flex items-center justify-center bg-scrim p-4"
-      onClick={onCancel}
+    <Sheet
+      title="Adjust your photo"
+      description="Drag to move · slide to zoom · turn to straighten."
+      onClose={onCancel}
+      footer={
+        <SheetActions
+          cancelLabel="Cancel"
+          onCancel={onCancel}
+          confirmLabel="Use this photo"
+          onConfirm={handleSave}
+          disabled={mediaLoading || !!mediaError || !cropArea}
+          loading={isProcessing}
+        />
+      }
     >
-      <div
-        className="image-crop-editor-panel w-full max-w-[600px] overflow-hidden text-fg"
-        onClick={(e) => e.stopPropagation()}
-        role="dialog"
-        aria-modal="true"
-        aria-label="Edit photo"
-      >
-        {/* Header */}
-        <div className="flex items-center justify-between border-b border-divider px-6 py-4">
-          <div>
-            <h3 className="text-headline text-fg">
-              Edit photo
-            </h3>
-            <p className="mt-1 text-footnote text-text-3">
-              Crop and save your profile photo.
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={onCancel}
-            aria-label="Close"
-            className="icon-btn"
-          >
-            <SfXmark />
-          </button>
-        </div>
-
-        {/* Cropper */}
-        <div className="image-crop-editor-stage relative h-[360px] w-full overflow-hidden bg-black/70">
+      <div className="-mx-4 px-4 pt-1 pb-5 sm:-mx-5 sm:px-5">
+        <div
+          className="image-crop-editor-stage relative mx-auto aspect-square w-full max-w-[320px] touch-none overflow-hidden rounded-full border border-divider select-none"
+          onPointerDown={(e) => e.stopPropagation()}
+        >
           {mediaLoading && !mediaError && (
-            <div className="absolute inset-0 z-10 grid place-items-center bg-black/85 text-white/70">
+            <div className="ic-veil absolute inset-0 z-10 grid place-items-center">
               <span className="sr-only">Loading photo…</span>
               <Spinner size={24} />
             </div>
           )}
           {mediaError ? (
-            <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-black/85 p-8 text-center text-white/90">
-              <SfPhoto scale={1.5} className="text-muted-foreground" />
+            <div className="ic-veil absolute inset-0 flex flex-col items-center justify-center gap-3 p-8 text-center">
+              <SfPhoto scale={1.5} className="text-text-3" />
               <span className="text-small">{mediaError}</span>
               <button
                 type="button"
                 onClick={onCancel}
-                className="mt-2 cursor-pointer rounded-full border border-white/[0.12] bg-white/[0.08] px-3.5 py-2 text-callout text-white/85 transition-colors hover:bg-white/[0.15]"
+                className="btn btn-quiet btn-sm mt-1 cursor-pointer"
               >
                 Close
               </button>
@@ -221,62 +197,65 @@ export const ImageCropEditor: React.FC<ImageCropEditorProps> = ({
               onRotationChange={setRotation}
               onCropComplete={(_croppedArea, areaPixels) => setCropArea(areaPixels)}
               showGrid
+              classes={{
+                containerClassName: "ic-cropper",
+                mediaClassName: "ic-cropper-media",
+                cropAreaClassName: "ic-crop-area" }}
             />
           )}
         </div>
 
-        {/* Controls */}
-        <div className="image-crop-editor-controls space-y-5 px-6 py-5">
-          <RangeSlider
-            label="Zoom"
-            value={zoom}
-            onChange={setZoom}
+        <div className="mt-5 flex items-center gap-3">
+          <span className="tb-label mb-0">Zoom</span>
+          <input
+            type="range"
+            aria-label="Zoom"
             min={MIN_ZOOM}
             max={MAX_ZOOM}
             step={0.01}
-            format={(v) => `${Math.round(v * 100)}%`}
+            value={zoom}
+            onChange={(e) => setZoom(Number(e.target.value))}
+            className="h-7 flex-1 cursor-pointer appearance-none"
+            style={{ accentColor: 'var(--accent)' }}
           />
-
-          <div className="flex items-center justify-between gap-3">
-            <button
-              type="button"
-              onClick={() => setRotation((r) => (r + 90) % 360)}
-              className="btn btn-secondary btn-sm cursor-pointer"
-            >
-              <SfArrowClockwise />
-              Rotate
-            </button>
-          </div>
-
-          {mediaError && (
-            <div className="flex items-center gap-2 text-small text-danger-text">
-              <SfExclamationmarkCircleFill className="shrink-0" />
-              {mediaError}
-            </div>
-          )}
-
-          <div className="flex items-center justify-end gap-2 pt-1">
-            <button
-              type="button"
-              onClick={onCancel}
-              className="btn btn-quiet btn-sm cursor-pointer"
-            >
-              Cancel
-            </button>
-            <button
-              type="button"
-              onClick={handleSave}
-              disabled={isProcessing || mediaLoading || !!mediaError || !cropArea}
-              className="btn btn-primary btn-sm cursor-pointer"
-            >
-              {isProcessing ? <Spinner size={14} /> : <SfCheckmark />}
-              {isProcessing ? "Saving…" : "Save photo"}
-            </button>
-          </div>
         </div>
+
+        <div className="mt-4 flex items-center gap-2">
+          <IconButton
+            label="Rotate left"
+            onClick={() => setRotation((r) => (r + 270) % 360)}
+            className="bg-surface-2 hover:bg-surface-3"
+            icon={<RotateCcw className="size-[18px]" />}
+          />
+          <IconButton
+            label="Rotate right"
+            onClick={() => setRotation((r) => (r + 90) % 360)}
+            className="bg-surface-2 hover:bg-surface-3"
+            icon={<RotateCw className="size-[18px]" />}
+          />
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm ml-auto cursor-pointer"
+            onClick={() => {
+              setZoom(1);
+              setRotation(0);
+              setCrop({ x: 0, y: 0 });
+            }}
+          >
+            Reset
+          </button>
+        </div>
+
+        {mediaError && (
+          <div className="mt-4 flex items-center gap-2 text-small text-danger-text">
+            <SfExclamationmarkCircleFill className="shrink-0" />
+            {mediaError}
+          </div>
+        )}
       </div>
-    </div>
+    </Sheet>
   );
 };
+
 
 export default ImageCropEditor;

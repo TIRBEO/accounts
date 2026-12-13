@@ -45,6 +45,7 @@ export const LoginOtp: React.FC<LoginOtpProps> = ({
         {/* The sixth digit is the submit — the Verify button stays for the
            reader who would rather press it, and for a retry. */}
         <OtpBoxes
+          clipboardAutofill={false}
           label="Email verification code"
           value={loginOtpCode}
           onChange={setLoginOtpCode}
@@ -74,12 +75,6 @@ export const LoginOtp: React.FC<LoginOtpProps> = ({
         <PrimaryButton type="submit" loading={isSubmitting} disabled={!codeComplete}>
           Verify
         </PrimaryButton>
-      </div>
-
-      <div className="more-ways">
-        <button type="button" className="more-ways-btn" onClick={onBack}>
-          Back to sign in
-        </button>
       </div>
     </form>
   );

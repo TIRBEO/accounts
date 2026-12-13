@@ -62,6 +62,7 @@ export const Login2FA: React.FC<Login2FAProps> = ({
 
         {!loginWithBackup && (
           <OtpBoxes
+          clipboardAutofill={false}
             label="Authenticator code"
             value={twoFactorCode}
             onChange={setTwoFactorCode}
@@ -108,12 +109,6 @@ export const Login2FA: React.FC<Login2FAProps> = ({
         >
           Verify
         </PrimaryButton>
-      </div>
-
-      <div className="more-ways">
-        <button type="button" className="more-ways-btn" onClick={onBack}>
-          Back
-        </button>
       </div>
     </form>
   );

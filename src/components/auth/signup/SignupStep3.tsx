@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { OtpBoxes, PrimaryButton, TextButton } from '../../ui/ig-ui';
+import { OtpBoxes, PrimaryButton, SecondaryButton, TextButton } from '../../ui/ig-ui';
 
 interface SignupStep3Props {
   email: string;
@@ -15,11 +15,12 @@ interface SignupStep3Props {
   onResend: () => void;
   onSubmit: (e: React.FormEvent) => void;
   remainingSends: (method: string) => number;
+  onBack: () => void;
 }
 
 export const SignupStep3: React.FC<SignupStep3Props> = ({
   email, verificationCode, setVerificationCode, errors, touched,
-  isSubmitting, isInCooldown, getCooldownRemaining, onResend, onSubmit, remainingSends,
+  isSubmitting, isInCooldown, getCooldownRemaining, onResend, onSubmit, remainingSends, onBack,
 }) => {
   const showCodeError = touched.verificationCode && errors.verificationCode;
   const codeComplete = verificationCode.length === 6;
@@ -32,6 +33,7 @@ export const SignupStep3: React.FC<SignupStep3Props> = ({
       </p>
 
       <OtpBoxes
+          clipboardAutofill={false}
         label="Verification code"
         value={verificationCode}
         onChange={setVerificationCode}
@@ -53,9 +55,14 @@ export const SignupStep3: React.FC<SignupStep3Props> = ({
         </span>
       </div>
 
-      <PrimaryButton type="submit" disabled={!codeComplete} loading={isSubmitting}>
-        Verify &amp; Continue
-      </PrimaryButton>
+      <div className="signup-actions">
+        <SecondaryButton type="button" onClick={onBack}>
+          Back
+        </SecondaryButton>
+        <PrimaryButton type="submit" disabled={!codeComplete} loading={isSubmitting}>
+          Verify &amp; Continue
+        </PrimaryButton>
+      </div>
     </form>
   );
 };

@@ -1,6 +1,11 @@
 @import "tailwindcss";
 @import "@tirbeo/design-tokens/tokens.css";
 
+/* The kit lives outside this app's source tree. Without an explicit source
+   probe Tailwind never sees its utility classes, so controls like the
+   password reveal lose their positioning. */
+@source "../../../packages/design-tokens/src";
+
 /* Tirbeo Accounts theme. The palette comes from the Tirbeo token package
    (@tirbeo/design-tokens/tokens.css), imported above; this file only maps
    utility classes onto those tokens and adds the shadcn-style aliases. */
@@ -295,36 +300,6 @@
 ::-webkit-scrollbar-track {
   background: transparent;
 }
-
-.scrollbar-none {
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-}
-
-.scrollbar-none::-webkit-scrollbar {
-  display: none;
-  width: 0;
-  height: 0;
-}
-
-.scrollbar-thin {
-  scrollbar-width: thin;
-  scrollbar-color: var(--track) transparent;
-}
-
-.scrollbar-thin::-webkit-scrollbar {
-  width: 5px;
-}
-
-.scrollbar-thin::-webkit-scrollbar-thumb {
-  background: var(--track);
-  border-radius: 999px;
-}
-
-.scrollbar-thin::-webkit-scrollbar-track {
-  background: transparent;
-}
-
 /* ═══════════════════════════════════════════════════════════════════════
    Page chrome — the landing header and footer, reused on every screen
    ═══════════════════════════════════════════════════════════════════════ */
@@ -527,60 +502,7 @@
     opacity: 1;
     scale: 1;
   }
-}
-
-/* Password reveal — both glyphs stacked, cross-faded with a spring scale
-   (the "Replace" motion). data-shown flips which one is on top. */
-.pw-toggle {
-  width: 32px;
-  height: 32px;
-}
-
-.pw-toggle-glyphs {
-  position: relative;
-  display: block;
-  width: 1em;
-  height: 1em;
-  font-size: var(--text-body);
-}
-
-.pw-toggle-glyphs > svg {
-  position: absolute;
-  inset: 50%;
-  translate: -50% -50%;
-  /* The inline box is aspect-shaped (wider than tall); force a square so the
-     cross-fade swaps two identical footprints. */
-  width: 17px !important;
-  height: 17px !important;
-  /* Square optical box, aspect preserved inside it — the two glyphs differ in
-     width, so an em-following box made one read smaller than the other. */
-  width: 17px !important;
-  height: 17px !important;
-  max-width: none;
-  transition: opacity 180ms ease, transform 240ms var(--ease-spring);
-}
-
-.pw-toggle-glyphs > svg:first-child {
-  opacity: 1;
-  transform: scale(1);
-}
-
-.pw-toggle-glyphs > svg:last-child {
-  opacity: 0;
-  transform: scale(0.8);
-}
-
-.pw-toggle[data-shown] .pw-toggle-glyphs > svg:first-child {
-  opacity: 0;
-  transform: scale(0.8);
-}
-
-.pw-toggle[data-shown] .pw-toggle-glyphs > svg:last-child {
-  opacity: 1;
-  transform: scale(1);
-}
-
-/* Instagram's button language: solid blue fill, no gradient, no glow, no
+}/* Instagram's button language: solid blue fill, no gradient, no glow, no
    inset highlight — a flat 10px plate whose only states are darker on hover
    and dimmed on press. Every action in this app follows that one recipe. */
 .btn {
@@ -614,9 +536,9 @@
 /* The hero size — the settings screens cut their single confirmation a touch
    taller than the everyday pill. Identical to MyProfile's recipe. */
 .btn-lg {
-  min-height: 50px;
-  padding: 0 24px;
-  font-size: var(--text-callout);
+  min-height: 56px;
+  padding: 0 28px;
+  font-size: var(--text-body);
 }
 
 .btn:active:not(:disabled) {
@@ -632,7 +554,7 @@
    plate and the label. Half-transparent blue reads as "loading", not "off". */
 .btn-primary:disabled,
 .btn-primary[aria-disabled="true"] {
-  background: rgb(0 149 246 / 0.3);
+  background: rgb(0 100 224 / 0.3);
   color: rgb(255 255 255 / 0.75);
   opacity: 1;
 }
@@ -650,16 +572,16 @@
 }
 
 .btn-primary {
-  background: #0095f6;
+  background: #0064e0;
   color: #ffffff;
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: #0082d6;
+  background: #0058c7;
 }
 
 .btn-primary:active:not(:disabled) {
-  background: #0077c2;
+  background: #004da8;
   opacity: 0.85;
 }
 
@@ -686,11 +608,6 @@
   background: var(--fill);
   color: var(--fg);
 }
-
-.btn-block {
-  width: 100%;
-}
-
 /* The destructive action — the same dish as primary, in systemRed. */
 .btn-danger {
   background: var(--danger);
@@ -787,17 +704,17 @@
 }
 
 .sheet-pill-confirm {
-  background: #0095f6;
+  background: #0064e0;
   color: #ffffff;
   font-weight: 600;
 }
 
 .sheet-pill-confirm:hover:not(:disabled) {
-  background: #0082d6;
+  background: #0058c7;
 }
 
 .sheet-pill-confirm:disabled {
-  background: rgb(0 149 246 / 0.3);
+  background: rgb(0 100 224 / 0.3);
   color: rgb(255 255 255 / 0.75);
   opacity: 1;
 }
@@ -823,30 +740,6 @@
     flex: 1;
   }
 }
-
-/* Field chrome — Instagram's input: flat plate, no inner highlight, and focus
-   only darkens the hairline. No accent border, no glow ring. */
-.field-shell {
-  box-shadow: none;
-}
-
-.field-shell:focus-visible,
-.field-shell:focus {
-  outline: none;
-  border-color: var(--border-strong);
-  box-shadow: none;
-}
-
-:root[data-theme="light"] .field-shell {
-  box-shadow: none;
-}
-
-:root[data-theme="light"] .field-shell:focus,
-:root[data-theme="light"] .field-shell:focus-visible {
-  border-color: var(--border-strong);
-  box-shadow: none;
-}
-
 /* ═══════════════════════════════════════════════════════════════════════
    Type ladder — the landing's ink, sized for the auth column
    ═══════════════════════════════════════════════════════════════════════ */
@@ -870,15 +763,6 @@
   letter-spacing: -0.01em;
   color: var(--fg);
 }
-
-.hig-large-title {
-  font-size: clamp(22px, 0.6vw + 19px, 25px);
-  font-weight: 600;
-  line-height: 1.25;
-  letter-spacing: -0.01em;
-  color: var(--fg);
-}
-
 .tb-sub {
   font-size: var(--text-callout);
   line-height: 1.6;
@@ -957,17 +841,37 @@
 
 /* One size, weight and rhythm for every note under a control — hint, error
    and success alike. Only the colour changes with the tone. */
+/* Error/hint notes live in a grid slot so they open and close smoothly
+   instead of snapping the layout up or down. */
+.field-note-slot {
+  display: grid;
+  grid-template-rows: minmax(0, 0fr);
+  margin-top: 0;
+  transition: grid-template-rows 200ms var(--ease-enter), margin-top 200ms var(--ease-enter);
+}
+
+.field-note-slot.has-note {
+  grid-template-rows: minmax(0, 1fr);
+  margin-top: 4px;
+}
+
+.field-note-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+
 .tb-hint {
-  margin-top: 8px;
-  font-size: var(--text-subhead);
-  line-height: 1.4;
-  font-weight: 400;
+  margin-top: 0;
+  font-size: var(--text-callout);
+  line-height: 1.3125rem;
+  font-weight: 500;
   color: var(--text-3);
 }
 
 .tb-error {
-  font-size: var(--text-subhead);
-  line-height: 1.4;
+  margin-top: 0;
+  font-size: var(--text-callout);
+  line-height: 1.3125rem;
   font-weight: 500;
   color: var(--danger-text);
 }
@@ -983,18 +887,12 @@
 /* The availability check said yes. Quiet on purpose — it confirms, it does not
    celebrate. */
 .tb-hint-ok {
-  font-size: var(--text-subhead);
-  line-height: 1.4;
+  margin-top: 0;
+  font-size: var(--text-callout);
+  line-height: 1.3125rem;
   font-weight: 500;
   color: var(--success-text);
 }
-
-.text-link {
-  color: var(--link);
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-
 /* ═══════════════════════════════════════════════════════════════════════
    Auth column — one centred column on the landing canvas
    ═══════════════════════════════════════════════════════════════════════ */
@@ -1037,23 +935,6 @@
   color: var(--accent-text);
 }
 
-.login-title {
-  margin-top: 4px;
-  font-size: clamp(30px, 1vw + 26px, 36px);
-  line-height: 1.12;
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  color: var(--fg);
-  text-wrap: balance;
-}
-
-.login-sub {
-  margin-top: 10px;
-  max-width: 38ch;
-  font-size: var(--text-subhead);
-  line-height: 1.25rem;
-  color: var(--text-3);
-}
 
 .login-terms {
   margin-top: 28px;
@@ -1095,15 +976,29 @@
 
 .signup-fields {
   display: grid;
-  gap: 14px;
+  gap: 10px;
 }
 
 .signup-fields > * + * {
+  margin-top: 8px;
+}
+
+/* Signup navigation lives at the foot of the form: two equal actions, so
+   Back and Next read as one pair rather than a rail control and a submit. */
+.signup-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
   margin-top: 12px;
 }
 
-.avatar-pick {
-  margin-top: 4px;
+.signup-actions > * {
+  width: 100%;
+}
+
+/* With Back moved to the top rail, a lone action spans the full row. */
+.signup-actions:has(> :only-child) {
+  grid-template-columns: 1fr;
 }
 
 /* The step panel arriving: one lift and fade on every step change. The panel is
@@ -1126,6 +1021,7 @@
 /* Wizard chrome — four quiet pills and a Back affordance. */
 .wizard-rail {
   width: 100%;
+  margin-top: 10px;
   margin-bottom: 24px;
 }
 
@@ -1133,6 +1029,11 @@
   display: flex;
   align-items: center;
   gap: 16px;
+}
+
+/* A page with only a Back affordance (no step progress) puts it on the left. */
+.wizard-row--back-only {
+  flex-direction: row-reverse;
 }
 
 .wizard-segs {
@@ -1163,37 +1064,48 @@
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  min-width: 44px;
-  min-height: 44px;
-  padding: 7px 14px 7px 10px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--surface-2);
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 2px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
   font-family: inherit;
-  font-size: var(--text-footnote);
-  line-height: 1.125rem;
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
   font-weight: 600;
   color: var(--text-2);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 4%);
-  transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease,
-    box-shadow 150ms ease, transform 120ms ease;
+  cursor: pointer;
+  transition: color 150ms ease;
+}
+
+.wizard-back svg {
+  width: 18px;
+  height: 18px;
+  color: var(--text-3);
+  transition: transform 160ms var(--ease-enter), color 150ms ease;
 }
 
 .wizard-back:hover {
-  color: var(--fg);
-  border-color: var(--border-hover);
-  background: var(--hover);
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.wizard-back:hover svg {
+  transform: translateX(-2px);
 }
 
 .wizard-back:active {
-  transform: scale(0.97);
+  transform: none;
 }
 
 .wizard-back:focus-visible {
-  outline: none;
-  border-color: var(--border-strong);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--fg) 10%, transparent);
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border: 0;
+  box-shadow: none;
 }
 
 .login-card:has(.wizard-rail) .login-head .tb-heading,
@@ -1209,8 +1121,8 @@
    renders as a field hint, so it is read out with the input it describes. */
 .field-note-danger {
   display: inline-block;
-  font-size: var(--text-small);
-  line-height: 1.45;
+  font-size: var(--text-callout);
+  line-height: 1.3125rem;
   font-weight: 500;
   color: var(--danger-text);
   animation: fade-in 180ms var(--ease-enter) both;
@@ -1233,11 +1145,30 @@
 
 /* The same voice as the note under a field: one size, one weight, one
    rhythm. Only the colour and the centring are the notice's own. */
+/* The notice lives in a grid slot so it expands and collapses smoothly
+   instead of jumping the buttons below it. */
+.form-notice-slot {
+  display: grid;
+  grid-template-rows: minmax(0, 0fr);
+  margin-top: 0;
+  transition: grid-template-rows 200ms var(--ease-enter), margin-top 200ms var(--ease-enter);
+}
+
+.form-notice-slot.has-notice {
+  grid-template-rows: minmax(0, 1fr);
+  margin-top: -2px;
+}
+
+.form-notice-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+
 .form-notice {
-  margin-top: -4px;
+  margin-top: 0;
   text-align: center;
-  font-size: var(--text-small);
-  line-height: 1.45;
+  font-size: var(--text-callout);
+  line-height: 1.3125rem;
   font-weight: 500;
   animation: fade-in 180ms var(--ease-enter) both;
 }
@@ -1255,7 +1186,7 @@
    ═══════════════════════════════════════════════════════════════════════ */
 
 .more-ways {
-  margin-top: 20px;
+  margin-top: 8px;
   text-align: center;
 }
 
@@ -1264,13 +1195,13 @@
   align-items: center;
   justify-content: center;
   width: 100%;
-  min-height: 44px;
-  padding: 4px 6px;
+  min-height: 40px;
+  padding: 2px 6px;
   border: 0;
   background: none;
   font: inherit;
-  font-size: var(--text-subhead);
-  line-height: 1.25rem;
+  font-size: var(--text-callout);
+  line-height: 1.3125rem;
   font-weight: 500;
   color: var(--text-3);
   transition: color 150ms ease;
@@ -1283,6 +1214,46 @@
 .more-ways-btn:disabled {
   opacity: 0.45;
   pointer-events: none;
+}
+
+/* A Back control at the foot of a form uses the same secondary pill language
+   as the rail Back, so every way out of a step looks like one system. */
+.more-ways-btn.back-btn {
+  width: auto;
+  min-width: 0;
+  min-height: 48px;
+  gap: 8px;
+  padding: 0 2px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  font-size: var(--text-body);
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.more-ways-btn.back-btn::before {
+  content: '‹';
+  font-size: 20px;
+  line-height: 1;
+  font-weight: 500;
+  color: var(--text-3);
+  transition: transform 160ms var(--ease-enter);
+}
+
+.more-ways-btn.back-btn:hover {
+  border: 0;
+  background: transparent;
+  color: var(--text-2);
+}
+
+.more-ways-btn.back-btn:hover::before {
+  transform: translateX(-2px);
+}
+
+.more-ways-btn.back-btn:active {
+  transform: none;
 }
 
 .otp-head {
@@ -1307,6 +1278,54 @@
 .otp-box--filled {
   animation: otp-pop 240ms var(--ease-spring);
 }
+
+/* OTP entry — premium plates: tall, grouped 3 + 3, tinted once filled,
+   lifted on focus, and a shake when the code is refused. */
+.login-card [role='group']:has(> input[name='one-time-code']) {
+  max-width: 440px;
+  margin-inline: auto;
+  gap: 10px;
+}
+
+.login-card [role='group']:has(> input[name='one-time-code']) > input {
+  height: 64px;
+  border-radius: 16px;
+  border-color: var(--border);
+  background: var(--field);
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 3%);
+  font-size: 28px;
+  caret-color: var(--accent);
+  transition: border-color 150ms ease, background-color 150ms ease,
+    box-shadow 150ms ease, transform 150ms var(--ease-enter);
+}
+
+.login-card [role='group']:has(> input[name='one-time-code']) > input:nth-child(3) {
+  margin-right: 12px;
+}
+
+.login-card [role='group']:has(> input[name='one-time-code']) > input:focus {
+  border-color: var(--accent);
+  background: var(--field-focus);
+  box-shadow: 0 0 0 4px var(--accent-soft-ring), 0 4px 14px rgb(0 0 0 / 6%);
+  transform: translateY(-2px);
+}
+
+.login-card [role='group']:has(> input[name='one-time-code']) > input.otp-box--filled {
+  border-color: var(--border-strong);
+  background: var(--field);
+}
+
+@keyframes otp-shake {
+  10%, 90% { transform: translateX(-1px); }
+  20%, 80% { transform: translateX(2px); }
+  30%, 50%, 70% { transform: translateX(-4px); }
+  40%, 60% { transform: translateX(4px); }
+}
+
+.login-card [role='group']:has(> input[class*='border-danger']) {
+  animation: otp-shake 450ms ease both;
+}
+
 
 @keyframes otp-pop {
   from {
@@ -1359,14 +1378,6 @@
 
 .mwo-line:hover:not(:disabled) {
   background: var(--ambient);
-}
-
-.mwo-line--static {
-  cursor: default;
-}
-
-.mwo-line--static:hover {
-  background: none;
 }
 
 .mwo-line:disabled {
@@ -1430,8 +1441,125 @@
   color: var(--accent-text);
 }
 
-.mwo-list + .form-notice {
-  margin-top: 16px;
+.mwo-chevron {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--text-4);
+  transition: color 150ms ease, transform 150ms ease;
+}
+
+.mwo-line:hover:not(:disabled) .mwo-chevron {
+  color: var(--accent-text);
+  transform: translateX(2px);
+}
+
+.mwo-list + .form-notice-slot {
+  margin-top: 8px;
+}
+
+/* More ways to sign in — text-only choice plates, the same hairline and
+   radius language as the fields above them. No leading icons. */
+.choice-list {
+  display: grid;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+/* The email check is its own block above the choices, set off by a hairline
+   so entering the address reads as step one and the options as step two. */
+.more-email-check {
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--divider);
+}
+
+.more-options-page .choice-list {
+  margin-top: 20px;
+}
+
+.choice-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  width: 100%;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease,
+    transform 150ms var(--ease-enter);
+}
+
+.choice-row:hover:not(:disabled) {
+  border-color: var(--border-strong);
+  background: var(--ambient);
+}
+
+.choice-row:active:not(:disabled) {
+  transform: scale(0.995);
+}
+
+.choice-row:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.choice-label {
+  display: block;
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  font-weight: 600;
+  color: var(--fg);
+}
+
+.choice-detail {
+  display: block;
+  font-size: var(--text-footnote);
+  line-height: 1.125rem;
+  color: var(--text-4);
+}
+
+/* The More-ways choices inlined on /login/email: plain text links the size
+   of the old "More ways to sign in" button, tucked just under Log in — one
+   in each corner, with the recovery route centred underneath when present. */
+.login-more-inline {
+  margin-top: 4px;
+  text-align: center;
+}
+
+.login-more-links {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 2px;
+  padding-inline: 18px;
+}
+
+.login-more-links--center {
+  justify-content: center;
+  margin-top: 2px;
+}
+
+.more-ways-btn.login-more-link {
+  width: auto;
+  flex: none;
+  min-height: 0;
+  padding: 2px 2px;
+  font-size: var(--text-callout);
+  line-height: 1.3125rem;
+  font-weight: 500;
+  color: var(--text-3);
+}
+
+.more-ways-btn.login-more-link:hover {
+  color: var(--fg);
+}
+
+.login-more-links--center .more-ways-btn.login-more-link {
+  flex: none;
 }
 
 /* OAuth — three equal provider pills, the same shape as every button. */
@@ -1529,6 +1657,208 @@
 
 .login-alts .or-divider {
   margin: 0;
+}
+
+/* Sign-in hub — one button per method, each opening its own page. */
+.auth-hub {
+  display: grid;
+  gap: 12px;
+}
+
+.auth-method {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 11px 14px 11px 12px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: var(--accent);
+  color: var(--accent-fg);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease,
+    transform 150ms var(--ease-enter);
+}
+
+.auth-method:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+.auth-method:active:not(:disabled) {
+  background: var(--accent-press);
+  transform: scale(0.995);
+}
+
+.auth-method:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.auth-method:disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.auth-method-ico {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid color-mix(in srgb, var(--accent-fg) 18%, transparent);
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--accent-fg) 14%, transparent);
+  color: var(--accent-fg);
+}
+
+.auth-method-copy {
+  min-width: 0;
+  flex: 1;
+}
+
+.auth-method-title {
+  display: block;
+  font-size: var(--text-subhead);
+  line-height: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: currentColor;
+}
+
+.auth-method-sub {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--text-footnote);
+  line-height: 1.125rem;
+  color: color-mix(in srgb, var(--accent-fg) 72%, transparent);
+}
+
+.auth-method-go {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: color-mix(in srgb, var(--accent-fg) 68%, transparent);
+}
+
+.auth-or {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 14px 0 2px;
+  color: var(--text-3);
+  font-size: var(--text-caption1);
+  line-height: 1rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
+.auth-or::before,
+.auth-or::after {
+  content: '';
+  height: 1px;
+  flex: 1;
+  background: var(--divider);
+}
+
+.auth-method-list {
+  margin-top: 0;
+}
+
+.auth-method-list + .auth-method-list {
+  margin-top: 8px;
+  border-top: 0;
+}
+
+.auth-method-list .mwo-line {
+  min-height: 62px;
+}
+
+/* ── Sign-in hub ────────────────────────────────────────────────────────
+   One full-width button per method, centred icon and label — the shape a
+   person already knows from every other sign-in screen. Email is the only
+   filled button; the providers below it are flat and equal. */
+.auth-provider-stack {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.auth-provider-btn {
+  display: flex;
+  width: 100%;
+  min-height: 56px;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 10px 18px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--fg);
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-align: center;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease,
+    transform 150ms var(--ease-enter);
+}
+
+.auth-provider-btn:hover:not(:disabled) {
+  background: transparent;
+  border-color: var(--border-strong);
+}
+
+.auth-provider-btn:active:not(:disabled) {
+  background: transparent;
+  transform: scale(0.995);
+}
+
+.auth-provider-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.auth-provider-btn:disabled {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.auth-provider-ico {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+}
+
+.auth-provider-ico svg {
+  width: 22px;
+  height: 22px;
+  display: block;
+}
+
+.auth-provider-label {
+  display: block;
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  font-weight: 600;
+  color: currentColor;
+}
+
+
+
+.auth-method-list .auth-method-go {
+  color: var(--text-4);
+  transition: color 150ms ease, transform 150ms ease;
+}
+
+.auth-method-list .mwo-line:hover:not(:disabled) .auth-method-go {
+  color: var(--accent-text);
+  transform: translateX(2px);
 }
 
 /* Signup step 1 — the two names share a line where there is room, and the
@@ -1651,19 +1981,6 @@
 .tb-inline-link:hover {
   color: var(--fg);
 }
-
-/* ═══════════════════════════════════════════════════════════════════════
-   Grouped surfaces — the landing's frosted plates and grouped lists
-   ═══════════════════════════════════════════════════════════════════════ */
-
-.glass {
-  background: var(--glass);
-  border: 1px solid var(--border);
-  box-shadow: var(--shadow-pop);
-  backdrop-filter: blur(20px) saturate(160%);
-  -webkit-backdrop-filter: blur(20px) saturate(160%);
-}
-
 /* Skeleton plate — the fleet's one loading shape (same gradient and speed as
    myprofile's and social's `.skeleton`). A waiting block carries this class
    plus its own size/rounding utilities; no radius belongs here, because this
@@ -2121,22 +2438,65 @@
    Toast
    ═══════════════════════════════════════════════════════════════════════ */
 
-.tb-toast {
+ .tb-toast {
   width: fit-content;
-  max-width: min(420px, calc(100vw - 32px));
+  max-width: min(440px, calc(100vw - 32px));
   display: flex;
   align-items: center;
-  gap: 9px;
-  padding: 13px 18px;
+  gap: 11px;
+  padding: 12px 16px 12px 12px;
   border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--surface-3);
+  border-radius: var(--radius-lg, 14px);
+  background: var(--card);
   box-shadow: var(--shadow-pop);
   font-size: var(--text-subhead);
   line-height: 1.25rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
   color: var(--fg);
   will-change: transform, opacity;
   animation: toast-in 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.tb-toast > span:first-child {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  flex: none;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--text-2);
+}
+
+.tb-toast > span:first-child svg {
+  width: 16px;
+  height: 16px;
+}
+
+.tb-toast-close {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  flex: none;
+  margin-left: 2px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-3);
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.tb-toast-close:hover {
+  background: var(--surface-2);
+  color: var(--fg);
+}
+
+.tb-toast-close svg {
+  width: 12px;
+  height: 12px;
 }
 
 .tb-toast.is-leaving {
@@ -2146,7 +2506,7 @@
 @keyframes toast-in {
   from {
     opacity: 0;
-    transform: translateY(10px) scale(0.97);
+    transform: translateY(8px);
   }
 }
 
@@ -2158,16 +2518,17 @@
 
   to {
     opacity: 0;
-    transform: translateY(8px) scale(0.97);
+    transform: translateY(6px);
   }
 }
 
 .tb-toast--success {
-  border-color: color-mix(in srgb, var(--success) 45%, transparent);
+  border-color: var(--border);
 }
 
 .tb-toast--success > span:first-child {
-  color: var(--success-text);
+  background: var(--surface-2);
+  color: var(--text-2);
 }
 
 .tb-toast--error {
@@ -2175,6 +2536,7 @@
 }
 
 .tb-toast--error > span:first-child {
+  background: color-mix(in srgb, var(--danger) 16%, transparent);
   color: var(--danger-text);
 }
 
@@ -2199,11 +2561,9 @@
   max-width: min(520px, calc(100vw - 32px));
   padding: 11px 16px;
   border: 1px solid var(--border);
-  border-radius: 6px;
-  background: var(--glass-2);
+  border-radius: var(--radius-lg, 14px);
+  background: var(--card);
   box-shadow: var(--shadow-pop);
-  backdrop-filter: blur(18px) saturate(140%);
-  -webkit-backdrop-filter: blur(18px) saturate(140%);
   font-size: var(--text-subhead);
   line-height: 1.25rem;
   color: var(--fg);
@@ -2278,18 +2638,85 @@ input[type="number"]::-webkit-inner-spin-button {
 }
 
 /* ── Photo crop dialog ──────────────────────────────────────────────── */
+/* ── Image crop editor ──────────────────────────────────────────────────
+   The photo editor is a sheet over the page, so every surface here comes
+   from the theme: the scrim, the panel, the stage, the crop ring and the
+   grid. No literal black or white, or the light theme turns into a dark
+   hole and the dark theme loses its contrast steps. */
+.image-crop-editor {
+  background: var(--scrim);
+  backdrop-filter: blur(6px) saturate(120%);
+  -webkit-backdrop-filter: blur(6px) saturate(120%);
+  animation: ic-fade 180ms var(--ease-enter) both;
+}
+
+@keyframes ic-fade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
 .image-crop-editor-panel {
-  border-radius: 20px;
+  border-radius: var(--radius-2xl, 20px);
   border: 1px solid var(--border);
   background: var(--card);
   box-shadow: var(--shadow-pop);
+  animation: ic-rise 220ms var(--ease-enter) both;
+}
+
+@keyframes ic-rise {
+  from { opacity: 0; transform: translateY(8px) scale(0.985); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.image-crop-editor-stage {
+  background: var(--surface-3, var(--surface-2));
+  border-block: 1px solid var(--divider);
+}
+
+/* Loading and error veils: the stage colour, softened, so both themes keep
+   the same depth instead of flashing black. */
+.ic-veil {
+  background: color-mix(in oklab, var(--surface-3, var(--surface-2)) 88%, transparent);
+  color: var(--text-3);
+}
+
+/* react-easy-crop paints its crop ring and grid inline in white; these classes
+   put the theme's accent and hairline back in charge. */
+.ic-crop-area {
+  border-radius: 9999px;
+  border-color: color-mix(in oklab, var(--accent) 85%, transparent) !important;
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--accent) 35%, transparent),
+              0 24px 60px -24px color-mix(in oklab, #000 55%, transparent) !important;
+  transition: border-color 160ms ease;
+}
+
+/* The library hard-codes its grid element name, so the theme reaches it here. */
+.image-crop-editor .reactEasyCrop_Grid {
+  border-color: color-mix(in oklab, var(--accent) 22%, transparent) !important;
+}
+
+.image-crop-editor .icon-btn {
+  color: var(--text-2);
+}
+
+.image-crop-editor .icon-btn:hover {
+  color: var(--fg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .image-crop-editor,
+  .image-crop-editor-panel {
+    animation: none;
+  }
 }
 
 @media (max-width: 639px) {
   .image-crop-editor-panel {
     max-height: calc(100dvh - 32px);
     overflow-y: auto;
-    border-radius: 20px;
+  }
+  .image-crop-editor-stage {
+    height: min(52dvh, 360px);
   }
 }
 

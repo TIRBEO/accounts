@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { checkEmailExists, checkUsernameExists, requestSignupOtp, getRemainingLimits, API_BASE_URL } from '../../lib/api';
 import { trackError, trackEvent, emailDomain } from '../../lib/telemetry';
 import { validateEmail, validateName, validateUsername, validatePassword, validateConfirmPassword, validateVerificationCode, validateTwoFactorCode, validateBackupCode, validateDob } from '../../lib/validations';
@@ -35,12 +35,71 @@ const DEFAULT_SEND_LIMITS: Record<string, number> = {
   'global-ip': 20,
 };
 
+/* Every auth section is its own page. The path is the source of truth so a
+   refresh, a shared link and the browser's Back button all land on the same
+   screen the visitor was looking at. */
+const LOGIN_PATHS: Record<LoginStep, string> = {
+  email: '/login/email',
+  otp: '/login/code',
+  '2fa': '/login/2fa',
+  recovery: '/login/recovery',
+  'more-options': '/login/more-options',
+  forgot: '/login/forgot',
+  'magic-sent': '/login/magic-sent',
+  'code-request': '/login/code-request',
+  'magic-link-request': '/login/magic-link',
+  'recovery-request': '/login/recovery-request',
+};
+
+const SIGNUP_PATHS: Record<SignupStep, string> = {
+  1: '/signup',
+  2: '/signup/about',
+  3: '/signup/verify',
+  4: '/signup/password',
+};
+
+type AuthRoute = {
+  mode: 'login' | 'signup';
+  signupStep: SignupStep;
+  loginStep: LoginStep;
+  loginHome: boolean;
+};
+
+function parseAuthRoute(pathname: string): AuthRoute {
+  const path = pathname.replace(/\/+$/, '') || '/';
+
+  if (path === '/login') {
+    return { mode: 'login', signupStep: 1, loginStep: 'email', loginHome: true };
+  }
+
+  /* The emailed link lands here; it is the magic-sent step, not another page. */
+  if (path === '/magic-sent') {
+    return { mode: 'login', signupStep: 1, loginStep: 'magic-sent', loginHome: false };
+  }
+
+  const loginMatch = (Object.entries(LOGIN_PATHS) as [LoginStep, string][]).find(([, url]) => url === path);
+  if (loginMatch) {
+    return { mode: 'login', signupStep: 1, loginStep: loginMatch[0], loginHome: false };
+  }
+
+  if (path === '/signup' || path.startsWith('/signup/')) {
+    const signupMatch = (Object.entries(SIGNUP_PATHS) as [string, string][]).find(([, url]) => url === path);
+    const step = signupMatch ? (Number(signupMatch[0]) as SignupStep) : 1;
+    return { mode: 'signup', signupStep: step, loginStep: 'email', loginHome: false };
+  }
+
+  return { mode: 'login', signupStep: 1, loginStep: 'email', loginHome: true };
+}
+
 export function useAuthForm(onShowToast: (msg: string, type: ToastType) => void) {
-  const [mode, setMode] = useState<'login' | 'signup'>(() =>
-    typeof window !== 'undefined' && window.location.pathname.startsWith('/login') ? 'login' : 'signup',
-  );
-  const [signupStep, setSignupStep] = useState<SignupStep>(1);
-  const [loginStep, setLoginStep] = useState<LoginStep>('email');
+  const initialRoute = useState<AuthRoute>(() =>
+    parseAuthRoute(typeof window !== 'undefined' ? window.location.pathname : '/login'),
+  )[0];
+
+  const [mode, setMode] = useState<'login' | 'signup'>(initialRoute.mode);
+  const [signupStep, setSignupStepState] = useState<SignupStep>(initialRoute.signupStep);
+  const [loginStep, setLoginStepState] = useState<LoginStep>(initialRoute.loginStep);
+  const [loginHome, setLoginHome] = useState(initialRoute.loginHome);
   /* Set when a lookup finds no account for the address. The screen holds its
      ground and says so inline instead of swapping itself for the sign-up form:
      yanking someone out of the flow they were in is how you get a typo'd email
@@ -51,19 +110,47 @@ export function useAuthForm(onShowToast: (msg: string, type: ToastType) => void)
      as text on the screen itself instead of toasts. */
   const [loginNotice, setLoginNotice] = useState<{ msg: string; tone: 'error' | 'success' } | null>(null);
 
-  const switchMode = useCallback((next: 'login' | 'signup') => {
-    setMode(next);
-    const url = next === 'login' ? '/login' : '/signup';
+  const pushPath = useCallback((url: string) => {
     if (typeof window !== 'undefined' && window.location.pathname !== url) {
       window.history.pushState(null, '', url);
     }
   }, []);
 
+  const goToLoginHome = useCallback(() => {
+    setMode('login');
+    setLoginStepState('email');
+    setLoginHome(true);
+    pushPath('/login');
+  }, [pushPath]);
+
+  const switchMode = useCallback((next: 'login' | 'signup') => {
+    setMode(next);
+    setLoginHome(next === 'login');
+    setLoginStepState('email');
+    setSignupStepState(1);
+    pushPath(next === 'login' ? '/login' : '/signup');
+  }, [pushPath]);
+
+  const setLoginStep = useCallback((next: LoginStep) => {
+    setLoginStepState(next);
+    setLoginHome(false);
+    pushPath(LOGIN_PATHS[next]);
+  }, [pushPath]);
+
+  const setSignupStep = useCallback((next: SignupStep) => {
+    setMode('signup');
+    setLoginHome(false);
+    setSignupStepState(next);
+    pushPath(SIGNUP_PATHS[next]);
+  }, [pushPath]);
+
   useEffect(() => {
     const onPop = () => {
-      const path = window.location.pathname;
-      if (path.startsWith('/login')) setMode('login');
-      else setMode('signup');
+      const route = parseAuthRoute(window.location.pathname);
+      setMode(route.mode);
+      setSignupStepState(route.signupStep);
+      setLoginStepState(route.loginStep);
+      setLoginHome(route.loginHome);
     };
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
@@ -377,7 +464,9 @@ export function useAuthForm(onShowToast: (msg: string, type: ToastType) => void)
      after. 350ms of quiet keeps a typing pass at one request per address, and
      checkEmailExists already dedupes in-flight and caches for 30s. */
   useEffect(() => {
-    const prefetched = loginStep === 'email' || loginStep === 'forgot' || loginStep === 'more-options';
+    // Email existence checks run only on /login/email — never on the hub
+    // (/login) or any other /login/* page.
+    const prefetched = loginStep === 'email' && !loginHome;
     if (mode !== 'login' || !prefetched || validateEmail(email)) return;
     if (loginProfile?.email === email) return;
 
@@ -397,7 +486,7 @@ export function useAuthForm(onShowToast: (msg: string, type: ToastType) => void)
         .catch((err) => trackError('login:profile-prefetch', err));
     }, 350);
     return () => clearTimeout(timer);
-  }, [mode, loginStep, email]);
+  }, [mode, loginStep, loginHome, email]);
 
   // ─── Generate username suggestions ───
   const generateSuggestions = useCallback(async (base: string): Promise<string[]> => {
@@ -827,7 +916,8 @@ export function useAuthForm(onShowToast: (msg: string, type: ToastType) => void)
     // Mode
     mode, setMode, switchMode,
     signupStep, setSignupStep,
-    loginStep, setLoginStep, noAccountEmail, setNoAccountEmail,
+    loginStep, setLoginStep, loginHome, goToLoginHome,
+    noAccountEmail, setNoAccountEmail,
     loginNotice, setLoginNotice,
     firstName, setFirstName,
     lastName, setLastName,

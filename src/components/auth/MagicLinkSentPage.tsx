@@ -199,7 +199,7 @@ export const MagicLinkSentPage: React.FC<MagicLinkSentPageProps> = ({ email: ema
 
   if (!email) {
     return (
-      <AuthShell>
+      <AuthShell onBack={onClose ? undefined : handleBack}>
         <div>
           <div className="otp-head">
             <h1 className="tb-heading">Check your email</h1>
@@ -234,18 +234,13 @@ export const MagicLinkSentPage: React.FC<MagicLinkSentPageProps> = ({ email: ema
               Send a new link
             </PrimaryButton>
           </form>
-          <div className="more-ways">
-            <button type="button" className="more-ways-btn" onClick={handleBack}>
-              Back to sign in
-            </button>
-          </div>
         </div>
       </AuthShell>
     );
   }
 
   return (
-    <AuthShell>
+    <AuthShell onBack={onClose ? undefined : handleBack}>
       <div>
         <div className="otp-head">
           <h1 className="tb-heading">Check your email</h1>
@@ -276,12 +271,6 @@ export const MagicLinkSentPage: React.FC<MagicLinkSentPageProps> = ({ email: ema
           {sendError && (
             <p role="alert" className="form-notice form-notice-error">{sendError}</p>
           )}
-        </div>
-
-        <div className="more-ways">
-          <button type="button" className="more-ways-btn" onClick={handleBack}>
-            Back to sign in
-          </button>
         </div>
       </div>
     </AuthShell>

@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { ConsentCheck, PasswordField, PrimaryButton } from '../../ui/ig-ui';
+import { ConsentCheck, PasswordField, PrimaryButton, SecondaryButton } from '../../ui/ig-ui';
 import { validatePassword } from '../../../lib/validations';
 
 interface SignupStep4Props {
@@ -26,6 +26,7 @@ interface SignupStep4Props {
   captcha?: React.ReactNode;
   /** A challenge is pending and hasn't been solved yet — block submit. */
   captchaPending?: boolean;
+  onBack: () => void;
 }
 
 const STRENGTH_LABELS = ['', 'Weak', 'Fair', 'Strong', 'Very strong'];
@@ -38,7 +39,7 @@ export const SignupStep4: React.FC<SignupStep4Props> = ({
   password, setPassword, confirmPassword, setConfirmPassword,
   showPassword, setShowPassword, showConfirm, setShowConfirm, consentTerms, setConsentTerms,
   setConsentPrivacy, errors, touched, handleBlur,
-  isSubmitting, step4Complete, onSubmit, captcha, captchaPending,
+  isSubmitting, step4Complete, onSubmit, captcha, captchaPending, onBack,
 }) => {
   const showPasswordError = touched.password && errors.password;
   const showConfirmError = touched.confirmPassword && errors.confirmPassword;
@@ -110,9 +111,14 @@ export const SignupStep4: React.FC<SignupStep4Props> = ({
 
       {captcha}
 
-      <PrimaryButton type="submit" disabled={!step4Complete || captchaPending} loading={isSubmitting}>
-        Sign up
-      </PrimaryButton>
+      <div className="signup-actions">
+        <SecondaryButton type="button" onClick={onBack}>
+          Back
+        </SecondaryButton>
+        <PrimaryButton type="submit" disabled={!step4Complete || captchaPending} loading={isSubmitting}>
+          Sign up
+        </PrimaryButton>
+      </div>
     </form>
   );
 };

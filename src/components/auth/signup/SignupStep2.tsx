@@ -5,7 +5,7 @@ import { DisplayAvatarPlate as SymbolAvatarPlaceholder, DisplayTrash as SymbolTr
 
 /* The plate and the badge are display-size targets, not glyphs in a sentence,
    so they take their box from CSS instead of the line. */
-import { PrimaryButton } from '../../ui/ig-ui';
+import { PrimaryButton, SecondaryButton, Sheet, SheetActions, SheetOption } from '../../ui/ig-ui';
 import { GENDERS } from '../../../lib/profile-fields';
 import { validateDob } from '../../../lib/validations';
 
@@ -26,11 +26,12 @@ interface SignupStep2Props {
   isSubmitting: boolean;
   step2Complete: boolean;
   onSubmit: (event: React.FormEvent) => void;
+  onBack: () => void;
 }
 
 const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 const CURRENT_YEAR = new Date().getFullYear();
-// Year range mirrors `validateDob` (min age 13, max 150) so a selectable date is
+// Year range mirrors `validateDob` (min age 13, max 100 selectable) so a selectable date is
 // always a valid one.
 const MAX_AGE_YEAR = CURRENT_YEAR - 13;
 const MIN_AGE_YEAR = CURRENT_YEAR - 100;
@@ -240,7 +241,7 @@ function DobDropdown({
 
 export const SignupStep2: React.FC<SignupStep2Props> = ({
   gender, setGender, dob, setDob,
-  profilePic, fileInputRef, onFileSelect, onRemoveProfilePic, errors, touched, handleBlur, isSubmitting, step2Complete, onSubmit,
+  profilePic, fileInputRef, onFileSelect, onRemoveProfilePic, errors, touched, handleBlur, isSubmitting, step2Complete, onSubmit, onBack,
 }) => {
   const genderError = touched.gender ? errors.gender : undefined;
 
@@ -380,9 +381,14 @@ export const SignupStep2: React.FC<SignupStep2Props> = ({
         )}
       </div>
 
-      <PrimaryButton type="submit" disabled={!step2Complete} loading={isSubmitting}>
-        Next
-      </PrimaryButton>
+      <div className="signup-actions">
+        <SecondaryButton type="button" onClick={onBack}>
+          Back
+        </SecondaryButton>
+        <PrimaryButton type="submit" disabled={!step2Complete} loading={isSubmitting}>
+          Next
+        </PrimaryButton>
+      </div>
     </form>
   );
 };

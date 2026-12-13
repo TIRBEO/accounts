@@ -280,20 +280,6 @@ export async function apiGet<T = Record<string, unknown>>(path: string): Promise
   }
 }
 
-export async function apiDelete<T = Record<string, unknown>>(
-  path: string,
-  opts?: { body?: unknown },
-): Promise<ApiResult<T>> {
-  try {
-    const { status, data } = await requestJson<T>(path, 'DELETE', opts);
-    const raw = data as (Record<string, unknown> & { error?: string }) | null;
-    const error = withEventRef(sanitizeApiError(status, raw?.error), raw);
-    return { ok: status >= 200 && status < 300, status, data, error, block: extractBlock(status, raw) };
-  } catch {
-    return { ok: false, status: 0, data: null, error: 'Could not reach the server. Please try again.' };
-  }
-}
-
 /**
  * Human copy for a failed magic-link / OTP call.
  *
@@ -564,37 +550,6 @@ export async function confirmPasswordReset(resetToken: string, newPassword: stri
   return apiPost<{ message?: string }>('/api/auth/password-reset/confirm', { resetToken, newPassword });
 }
 
-// ── Recovery-email code LOGIN (recovery-login/request|verify) ──────────────
-// A code is mailed to the account's verified RECOVERY (secondary) address; on
-// success the user is signed into their primary account — chained through 2FA
-// when it is enabled (the verify reply carries `requiresMfa` + a tempToken).
-
-export interface RecoveryLoginRequestData {
-  ok?: boolean;
-  /** Masked recovery address the code went to, e.g. `ab****@gmail.com`. */
-  masked?: string;
-  message?: string;
-  retryAfterMs?: number;
-  exceeded?: string;
-  remaining?: Record<string, RemainingInfo>;
-}
-
-export interface RecoveryLoginVerifyData {
-  id?: string;
-  email?: string;
-  token?: string;
-  /** 2FA is on: a tempToken + authenticator/backup code is still required. */
-  requiresMfa?: boolean;
-  tempToken?: string;
-}
-
-export async function recoveryLoginRequest(email: string): Promise<ApiResult<RecoveryLoginRequestData>> {
-  return apiPost<RecoveryLoginRequestData>('/api/auth/recovery-login/request', { email });
-}
-
-export async function recoveryLoginVerify(email: string, code: string): Promise<ApiResult<RecoveryLoginVerifyData>> {
-  return apiPost<RecoveryLoginVerifyData>('/api/auth/recovery-login/verify', { email, code });
-}
 
 // ═══ MAGIC LINK ═══
 
@@ -671,6 +626,8 @@ export interface MagicLinkVerifyResult {
   ok: boolean;
   email?: string;
   error?: string;
+  /** Server failure code, e.g. 'magic_link_spent' for an already-used link. */
+  code?: string;
   block?: BlockInfo | null;
   /**
    * The link is valid but belongs to a DIFFERENT account than the one already
@@ -729,7 +686,7 @@ export async function verifyMagicLink(token: string): Promise<MagicLinkVerifyRes
     };
   }
   if (!result.ok || !result.data?.email) {
-    return { ok: false, error: readableError(result, 'This magic link is invalid or has expired.') };
+    return { ok: false, code: (result as any).code as string | undefined, error: readableError(result, 'This magic link is invalid or has expired.') };
   }
   return { ok: true, email: result.data.email, redirectTo: result.data.redirect_to ?? null };
 }
@@ -793,6 +750,13 @@ export async function getCurrentUser(): Promise<ApiResult<CurrentUserData>> {
   // signed in — and the screens behind it then clear the cookies that were the
   // only proof. Rotate first: a successful refresh re-issues all three.
   if (typeof document !== 'undefined' && !document.cookie.includes('__csrf=')) {
+    // A visitor who has never had a session has nothing to rotate. Asking
+    // anyway made every first load fire POST /api/auth/refresh and log a red
+    // 401 in the console. A successful sign-in leaves the id below, so a
+    // returning person still gets the silent rotation they need.
+    let knownUser = false;
+    try { knownUser = !!localStorage.getItem('tirbeo:token-user'); } catch { /* storage blocked */ }
+    if (!knownUser) return { ok: false, status: 401, data: null };
     if (!(await refreshSession())) return { ok: false, status: 401, data: null };
   }
   for (let attempt = 0; attempt < 2; attempt++) {
@@ -868,65 +832,6 @@ export async function uploadAvatarViaApi(
   }
 }
 
-// ── Pending avatar (deferred until a session exists) ──────────────────────
-// A photo picked during signup cannot be uploaded until there is a session
-// cookie. If the immediate post-signup upload fails, the data URL is parked in
-// sessionStorage (tab-scoped, dies with the tab, never localStorage) keyed by
-// the address, and `flushPendingAvatar` retries it on the next authenticated
-// moment. Never fakes success: the UI only reports the photo as set once the
-// endpoint confirms it.
-const PENDING_AVATAR_PREFIX = 'tirbeo.pendingAvatar:';
-
-export function savePendingAvatar(email: string, dataUrl: string): void {
-  try { sessionStorage.setItem(PENDING_AVATAR_PREFIX + email.toLowerCase(), dataUrl); } catch { /* storage disabled */ }
-}
-
-export function clearPendingAvatar(email: string): void {
-  try { sessionStorage.removeItem(PENDING_AVATAR_PREFIX + email.toLowerCase()); } catch { /* nothing to clean */ }
-}
-
-function listPendingAvatarEmails(): string[] {
-  const out: string[] = [];
-  try {
-    for (let i = 0; i < sessionStorage.length; i++) {
-      const k = sessionStorage.key(i);
-      if (k && k.startsWith(PENDING_AVATAR_PREFIX)) out.push(k.slice(PENDING_AVATAR_PREFIX.length));
-    }
-  } catch { /* storage disabled */ }
-  return out;
-}
-
-/**
- * Best-effort flush of any parked avatar, called when a session is confirmed.
- * With an `email` it targets that one pending photo; without it, every parked
- * address is retried. A parked photo stays parked if there is no session or the
- * upload fails, so the next authenticated load tries again. Returns whether a
- * photo was uploaded, and whether one was even attempted (so callers can decide
- * whether to nag).
- */
-export async function flushPendingAvatar(email?: string): Promise<{ uploaded: boolean; attempted: boolean; error?: string }> {
-  const emails = (email ? [email.toLowerCase()] : listPendingAvatarEmails()).filter((e) => {
-    try { return !!sessionStorage.getItem(PENDING_AVATAR_PREFIX + e); } catch { return false; }
-  });
-  if (!emails.length) return { uploaded: false, attempted: false };
-
-  const session = await getCurrentUser();
-  if (!session.ok || !session.data) return { uploaded: false, attempted: false }; // no session — leave it parked
-
-  let lastErr: string | undefined;
-  for (const addr of emails) {
-    let dataUrl: string | null = null;
-    try { dataUrl = sessionStorage.getItem(PENDING_AVATAR_PREFIX + addr); } catch { /* ignore */ }
-    if (!dataUrl) continue;
-    const { url, error } = await uploadAvatarViaApi(dataUrl);
-    if (url) {
-      clearPendingAvatar(addr);
-      return { uploaded: true, attempted: true };
-    }
-    lastErr = error;
-  }
-  return { uploaded: false, attempted: true, error: lastErr };
-}
 
 /**
  * Update the current user's profile (cookie-authed, requires the CSRF header).

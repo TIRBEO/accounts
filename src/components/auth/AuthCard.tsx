@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { goBlocked } from '../../lib/redirect';
 const ImageCropEditor = React.lazy(() => import('../ImageCropEditor'));
 import { uploadAvatarViaApi } from '../../lib/api';
-import { clearSessionTrace } from '../../lib/sessionSync';
+import { signOut } from '../../hooks/useSession';
 import { AuthShell, Spinner } from '../ui/ig-ui';
 import { TurnstileCaptcha } from './TurnstileCaptcha';
 import { TURNSTILE_SITE_KEY } from '../../lib/turnstile';
@@ -33,7 +33,6 @@ import {
   confirmPasswordReset,
   verifyPasswordReset,
   checkEmailExists,
-  logout,
 } from '../../lib/api';
 import type { BlockInfo } from '../../lib/api';
 import { validatePassword, validateEmail, validateUsername, validateDob } from '../../lib/validations';
@@ -49,10 +48,12 @@ import { SignupStep4 } from './signup/SignupStep4';
 import { LoginEmail } from './login/LoginEmail';
 import { LoginOtp } from './login/LoginOtp';
 import { Login2FA } from './login/Login2FA';
-import { LoginMoreOptions } from './login/LoginMoreOptions';
+import { LoginMoreOptions, type MoreOptionId } from './login/LoginMoreOptions';
+import { LoginRequest } from './login/LoginRequest';
 import { MagicLinkSentPage } from './MagicLinkSentPage';
 import { LoginForgot } from './login/LoginForgot';
 import { LoginRecovery } from './login/LoginRecovery';
+import { LoginMethodPicker } from './login/LoginMethodPicker';
 
 interface AuthCardProps {
   onSuccessAuth: (email: string, provider: string) => void;
@@ -98,7 +99,8 @@ export const AuthCard: React.FC<AuthCardProps> = ({
     const {
       mode, switchMode,
       signupStep, setSignupStep,
-      loginStep, setLoginStep, noAccountEmail, setNoAccountEmail,
+      loginStep, setLoginStep, loginHome, goToLoginHome,
+      noAccountEmail, setNoAccountEmail,
       loginNotice, setLoginNotice,
       firstName, setFirstName,
       lastName, setLastName,
@@ -131,8 +133,8 @@ export const AuthCard: React.FC<AuthCardProps> = ({
       isSubmitting, setIsSubmitting,
       isPasskeyLoading, setIsPasskeyLoading,
       isInCooldown, getCooldownRemaining,
-      canSend, remainingSends, sendWithRateLimit,
-      getMaxSends, refreshRemaining, getResetAt, setResetAt,
+      remainingSends, sendWithRateLimit,
+      getResetAt, setResetAt,
       errors, setErrors,
       touched, setTouched,
       validateField, handleBlur, validateStep,
@@ -192,6 +194,40 @@ export const AuthCard: React.FC<AuthCardProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  /* A deep link or refresh can land in the middle of a flow whose data only
+     lived in memory. Send it back to the first page of that flow instead of
+     drawing a step with empty fields. */
+  React.useEffect(() => {
+    if (mode !== 'login' || loginHome) return;
+    /* A /magic-sent deep link carries its ptr in the query and no in-memory
+       address — that page asks for the address itself, so it stays. */
+    const deepPtr = new URLSearchParams(window.location.search).get('ptr');
+    if (!email.trim() && (
+      loginStep === 'otp' ||
+      loginStep === '2fa' ||
+      (loginStep === 'magic-sent' && !deepPtr) ||
+      loginStep === 'code-request' ||
+      loginStep === 'magic-link-request' ||
+      loginStep === 'recovery-request'
+    )) {
+      goToLoginHome();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  React.useEffect(() => {
+    if (mode !== 'signup' || signupStep === 1) return;
+    const missingEarlier =
+      !firstName.trim() ||
+      !lastName.trim() ||
+      !email.trim() ||
+      !username.trim() ||
+      (signupStep >= 3 && (!gender || !dob)) ||
+      (signupStep >= 4 && (!password || !confirmPassword));
+    if (missingEarlier) setSignupStep(1);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const lockAccount = (result: { block?: BlockInfo | null }): boolean => {
     if (!result.block) return false;
     haptic('error');
@@ -200,12 +236,9 @@ export const AuthCard: React.FC<AuthCardProps> = ({
     return true;
   };
 
-  /* An address with no account must not be able to reach the forgot/reset
-     flow. Returns false (and shows the inline error) on a CONFIRMED "no
-     account", and also when the lookup itself could not answer: an
-     unverified address is not a real one, and letting it through is exactly
-     how a mistyped email used to land on the "code sent" screen. */
-  const accountMissing = !!loginProfile && loginProfile.email === email && loginProfile.exists === false;
+  /* Email existence checks live only on /login/email (its submit, its
+     Forgot link, and its inline more-options choices). No other /login/*
+     page checks the email — those proceed and the server validates on send. */
   const assertAccountExists = async (): Promise<boolean> => {
     if (validateEmail(email)) return true;
     if (loginProfile && loginProfile.email === email) {
@@ -360,10 +393,7 @@ export const AuthCard: React.FC<AuthCardProps> = ({
         haptic('success');
         onShowToast('Account created — please log in', 'success');
         setIsSubmitting(false);
-        try {
-          await logout();
-        } catch {}
-        clearSessionTrace();
+        await signOut().catch(() => {});
         // Preserve the email so the login form can pre-fill it.
         // Switch to /login route so refresh stays on login and the
         // getCurrentUser auto-redirect in App.tsx is bypassed (no cookie now).
@@ -413,13 +443,14 @@ export const AuthCard: React.FC<AuthCardProps> = ({
 
   /* Passkey autofill: no button anymore — we ask the browser for a passkey
      (conditional mediation) so people with one registered get the native prompt
-     straight away. But firing it on EVERY page load/refresh nags: someone who
-     dismissed it gets it handed again on the next reload. Gate it to once per
-     browser session via sessionStorage — the flag is set the moment we ask, so
-     a dismiss does not re-arm it next refresh, and a real sign-in navigates
-     away anyway. */
+     straight away. It only belongs on the /login hub: the code, password and
+     sign-up pages must not steal focus with a passkey sheet. Firing it on
+     every refresh also nags, so one ask per browser session via sessionStorage
+     — the flag is set the moment we ask, and a real sign-in navigates away
+     anyway. */
   const autoPasskeyFired = React.useRef(false);
   React.useEffect(() => {
+    if (!loginHome || window.location.pathname !== '/login') return;
     if (autoPasskeyFired.current) return;
     autoPasskeyFired.current = true;
     let alreadyPrompted = false;
@@ -434,7 +465,7 @@ export const AuthCard: React.FC<AuthCardProps> = ({
     });
     return () => cancelAnimationFrame(raf);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [loginHome]);
 
   /** Email+password credential exchange, shared by the single-page entry
    *  form and the standalone password step. */
@@ -575,7 +606,9 @@ export const AuthCard: React.FC<AuthCardProps> = ({
         if (!result.ok) {
           if (lockAccount(result)) return;
           trackEvent('auth.login_failed', { metadata: { reason: 'otp_invalid', status: result.status } });
-          notice(result.error || 'Invalid or expired code');
+          setErrors({ loginOtpCode: result.error || 'That code is not right.' });
+          setTouched({ loginOtpCode: true });
+          notice(result.error || 'That code is not right.');
           haptic('error');
           setIsSubmitting(false);
           return;
@@ -649,6 +682,7 @@ export const AuthCard: React.FC<AuthCardProps> = ({
   };
 
   const handleLoginOtpResend = async () => {
+    onShowToast('Sending code…', 'info');
     setLoginNotice(null);
     const result = await sendWithRateLimit('login-otp', () => requestLoginOtp(email), { cooldownKey: 'login-otp' });
     if (result.ok) {
@@ -671,10 +705,6 @@ export const AuthCard: React.FC<AuthCardProps> = ({
       if (lockAccount(result as any)) return;
       notice(result.error || 'Failed to resend code');
     }
-  };
-
-  const handleProfilePicClick = () => {
-    fileInputRef.current?.click();
   };
 
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -759,8 +789,8 @@ export const AuthCard: React.FC<AuthCardProps> = ({
   const [magicSentPtr, setMagicSentPtr] = useState('');
 
   const handleDirectLoginRequest = async (method: 'code' | 'magic-link') => {
+    onShowToast(method === 'code' ? 'Sending code…' : 'Sending sign-in link…', 'info');
     setLoginNotice(null);
-    if (!(await assertAccountExists())) return;
     const key = method === 'code' ? 'login-otp' : 'magic-link';
     const sendFn = method === 'code'
       ? () => requestLoginOtp(email)
@@ -802,15 +832,12 @@ export const AuthCard: React.FC<AuthCardProps> = ({
   };
 
   const handlePasswordResetRequest = async (method: 'otp' | 'recovery') => {
+    if (email) onShowToast('Sending reset code…', 'info');
     setLoginNotice(null);
     if (!email) {
       notice('Please enter your email first');
       return;
     }
-    /* A reset only makes sense against a real account. If the server says the
-       address does not exist, stop here with a clear inline error rather than
-       reaching the captcha/reset step for an email that has nothing to reset. */
-    if (!(await assertAccountExists())) return;
     const key = method === 'recovery' ? 'recovery' : 'otp';
     const result = await sendWithRateLimit(key, () => requestPasswordReset(email, method), { cooldownKey: key });
     if (result.ok) {
@@ -863,6 +890,7 @@ export const AuthCard: React.FC<AuthCardProps> = ({
 
   const handleResendCode = async () => {
     if (!email || isInCooldown('signup-otp')) return;
+    onShowToast('Sending code…', 'info');
     const result = await sendWithRateLimit('signup-otp', () => requestSignupOtp(email), { cooldownKey: 'signup-otp' });
     if (result.ok) {
       onShowToast('Verification code resent to ' + email, 'success');
@@ -937,12 +965,6 @@ export const AuthCard: React.FC<AuthCardProps> = ({
   const handleForgotSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoginNotice(null);
-    const emailError = validateField('email', email);
-    if (emailError) {
-      setErrors({ email: emailError });
-      setTouched({ email: true });
-      return;
-    }
     setErrors({});
     setTouched({});
     // The reset request is the wait this screen shows a spinner for — the
@@ -959,8 +981,9 @@ export const AuthCard: React.FC<AuthCardProps> = ({
     setErrors({});
     setTouched({});
     setLoginNotice(null);
-    if (mode === 'signup' && signupStep > 1) {
-      setSignupStep((signupStep - 1) as SignupStep);
+    if (mode === 'signup') {
+      if (signupStep > 1) setSignupStep((signupStep - 1) as SignupStep);
+      else switchMode('login');
     } else if (mode === 'login') {
       if (loginStep !== 'email') {
         setPassword('');
@@ -970,6 +993,8 @@ export const AuthCard: React.FC<AuthCardProps> = ({
         setRecoveryCode('');
         setErrors({});
         setTouched({});
+      } else {
+        goToLoginHome();
       }
     }
   };
@@ -1007,23 +1032,109 @@ export const AuthCard: React.FC<AuthCardProps> = ({
 
   const signupCopy = SIGNUP_STEPS[signupStep - 1];
   /* Remounts the panel on every step change so the enter animation replays. */
-  const panelKey = `${mode}:${signupStep}:${loginStep}`;
+  const panelKey = `${mode}:${signupStep}:${loginStep}:${loginHome ? 'hub' : 'step'}`;
 
-  const isLoginEntry = mode === 'login' && loginStep === 'email';
+  const isLoginHome = mode === 'login' && loginHome;
+  const isLoginEntry = mode === 'login' && loginStep === 'email' && !loginHome;
 
   /* Wizard chrome is signup-only — login's step count is unknowable up
      front (an OTP challenge only sometimes appears), so it stays a plain
      panel. */
   const wizard = mode === 'signup' ? { index: signupStep, total: 4, label: signupCopy.label } : undefined;
-  const canGoBack = mode === 'signup' && signupStep > 1;
+  /* Back lives on the top rail everywhere: signup steps go to the previous
+     step, login sub-steps return to the email screen, and the email screen
+     itself returns to the hub. The hub has no Back. */
+  /* Request/forgot pages carry their Back beside Send at full size instead,
+     so the rail Back stands down there to avoid two Backs on one screen. */
+  const sendSteps = loginStep === 'code-request' || loginStep === 'magic-link-request' || loginStep === 'recovery-request' || loginStep === 'forgot';
+  /* Signup steps carry Back beside Next at equal size instead (see
+     SignupStep2-4), so the rail Back is login-only to avoid duplicates. */
+  const showBack =
+    mode === 'login' && !loginHome && !sendSteps;
+
+  /* One form, two places: on the hub it sits at the top with the provider
+     buttons under it, and on deeper steps it is the whole screen. Sharing
+     the props keeps the two from drifting apart. */
+  /* Picking a More-ways option from /login/email checks the address first;
+     from any other page (/login/more-options) it goes straight to the
+     option's page — no email check there. */
+  const chooseMoreOption = async (option: MoreOptionId) => {
+    setLoginNotice(null);
+    const onLoginEmail = loginStep === 'email' && !loginHome;
+    if (onLoginEmail) {
+      if (validateEmail(email)) {
+        setErrors({ email: 'Enter your email to continue.' });
+        setTouched({ email: true });
+        requestAnimationFrame(() => document.getElementById('login-email')?.focus());
+        return;
+      }
+      if (!(await assertAccountExists())) return;
+    }
+    if (option === 'code') setLoginStep('code-request');
+    else if (option === 'magic-link') setLoginStep('magic-link-request');
+    else if (option === 'forgot') setLoginStep('forgot');
+    else setLoginStep('recovery-request');
+  };
+
+  const loginEmailProps = {
+    email,
+    setEmail,
+    password,
+    setPassword,
+    showPassword,
+    setShowPassword,
+    errors,
+    touched,
+    handleBlur,
+    loginProfile,
+    isSubmitting,
+    onSubmit: handleLoginSubmit,
+    onForgot: async () => {
+      /* An address with no account has nothing to recover — check
+         before leaving the login screen, not after. */
+      if (!(await assertAccountExists())) return;
+      setErrors({});
+      setTouched({});
+      setLoginNotice(null);
+      setLoginStep('forgot');
+    },
+    onMoreOption: chooseMoreOption,
+    onMoreOptions: () => {
+      setErrors({});
+      setTouched({});
+      setLoginNotice(null);
+      setLoginStep('more-options');
+    },
+    /* Only mounted once the API has actually demanded a challenge, so the
+       common case stays a plain login form. */
+    captcha: captchaSiteKey ? (
+      <TurnstileCaptcha
+        siteKey={captchaSiteKey}
+        onToken={setCaptchaToken}
+        onError={() => setCaptchaBroken(true)}
+        resetSignal={captchaReset}
+      />
+    ) : null,
+    captchaPending: !!captchaSiteKey && !captchaToken && !captchaBroken,
+    noAccountEmail,
+    loginNotice,
+    onCreateAccount: () => {
+      /* Carry the address over — the visitor already typed it, and the
+         sign-up form opens pre-filled with it. */
+      setErrors({});
+      setTouched({ email: false });
+      switchMode('signup');
+      setSignupStep(1 as SignupStep);
+    },
+  };
 
   return (
     <AuthShell
       step={wizard}
-      onBack={canGoBack ? goBack : undefined}
+      onBack={showBack ? goBack : undefined}
       className={mode === 'signup' ? 'mode-signup' : 'mode-login'}
-      title={mode === 'signup' ? signupCopy.title : isLoginEntry ? 'Welcome to Tirbeo' : undefined}
-      subtitle={mode === 'signup' ? signupCopy.sub : isLoginEntry ? 'Sign in and see what everyone is sharing today.' : undefined}
+      title={mode === 'signup' ? signupCopy.title : isLoginHome ? 'Welcome to Tirbeo' : isLoginEntry ? 'Sign in with email' : undefined}
+      subtitle={mode === 'signup' ? signupCopy.sub : isLoginHome ? 'Choose how you would like to continue.' : isLoginEntry ? 'Enter your email and password to continue.' : undefined}
       kicker={undefined}
       footer={
         /* Both directions are the same object: a text switch. The one fill on
@@ -1033,7 +1144,7 @@ export const AuthCard: React.FC<AuthCardProps> = ({
             Already have an account?{' '}
             <button
               type="button"
-              onClick={() => { switchMode('login'); setLoginStep('email'); }}
+              onClick={() => switchMode('login')}
               className={FOOTER_ACTION}
             >
               Log in
@@ -1098,6 +1209,7 @@ export const AuthCard: React.FC<AuthCardProps> = ({
             isSubmitting={isSubmitting}
             step2Complete={step2Complete}
             onSubmit={handleSignupSubmit}
+            onBack={goBack}
           />
         )}
 
@@ -1116,6 +1228,7 @@ export const AuthCard: React.FC<AuthCardProps> = ({
             onResend={handleResendCode}
             onSubmit={handleSignupSubmit}
             remainingSends={remainingSends}
+            onBack={goBack}
           />
         )}
 
@@ -1151,65 +1264,28 @@ export const AuthCard: React.FC<AuthCardProps> = ({
               ) : null
             }
             captchaPending={!!captchaSiteKey && !captchaToken && !captchaBroken}
+            onBack={goBack}
           />
         )}
 
+        {/* ═══ LOGIN HUB — one button per method, each with its own page ═══ */}
+        {mode === 'login' && loginHome && (
+          <div key="login-hub" className="auth-hub">
+            <LoginEmail
+              embedded
+              emailOnly
+              onContinue={() => {
+                setLoginStep('email');
+              }}
+              {...loginEmailProps}
+            />
+            <LoginMethodPicker disabled={isSubmitting} />
+          </div>
+        )}
+
         {/* ═══ LOGIN EMAIL ═══ */}
-        {mode === 'login' && loginStep === 'email' && (
-          <LoginEmail
-            key="login-email"
-            email={email}
-            setEmail={setEmail}
-            password={password}
-            setPassword={setPassword}
-            showPassword={showPassword}
-            setShowPassword={setShowPassword}
-            errors={errors}
-            touched={touched}
-            handleBlur={handleBlur}
-            loginProfile={loginProfile}
-            isSubmitting={isSubmitting}
-            onSubmit={handleLoginSubmit}
-            onForgot={async () => {
-              /* An address with no account has nothing to recover — check
-                 before leaving the login screen, not after. */
-              if (!(await assertAccountExists())) return;
-              setErrors({});
-              setTouched({});
-              setLoginNotice(null);
-              setLoginStep('forgot');
-            }}
-            onMoreOptions={async () => {
-              /* Same gate for the code / magic-link / reset list: a
-                 non-existent email never gets this far. */
-              if (!(await assertAccountExists())) return;
-              setLoginNotice(null);
-              setLoginStep('more-options');
-            }}
-            /* Only mounted once the API has actually demanded a challenge, so
-               the common case stays a plain login form. */
-            captcha={
-              captchaSiteKey ? (
-                <TurnstileCaptcha
-                  siteKey={captchaSiteKey}
-                  onToken={setCaptchaToken}
-                  onError={() => setCaptchaBroken(true)}
-                  resetSignal={captchaReset}
-                />
-              ) : null
-            }
-            captchaPending={!!captchaSiteKey && !captchaToken && !captchaBroken}
-            noAccountEmail={noAccountEmail}
-            loginNotice={loginNotice}
-            onCreateAccount={() => {
-              /* Carry the address over — the visitor already typed it, and the
-                 sign-up form opens pre-filled with it. */
-              setErrors({});
-              setTouched({ email: false });
-              switchMode('signup');
-              setSignupStep(1 as SignupStep);
-            }}
-          />
+        {mode === 'login' && loginStep === 'email' && !loginHome && (
+          <LoginEmail key="login-email" {...loginEmailProps} />
         )}
 
         {/* ═══ LOGIN OTP ═══ */}
@@ -1253,29 +1329,73 @@ export const AuthCard: React.FC<AuthCardProps> = ({
           />
         )}
 
-        {/* ═══ LOGIN MORE OPTIONS ═══ */}
+
         {mode === 'login' && loginStep === 'more-options' && (
           <LoginMoreOptions
             key="more-options"
             email={email}
             setEmail={setEmail}
-            setLoginProfile={setLoginProfile}
-            loginProfile={loginProfile}
-            accountMissing={accountMissing}
-            isSubmitting={isSubmitting}
-            canSend={canSend}
-            remainingSends={remainingSends}
-            isInCooldown={isInCooldown}
-            getCooldownRemaining={getCooldownRemaining}
-            onRequestCode={() => handleDirectLoginRequest('code')}
-            onRequestMagicLink={() => handleDirectLoginRequest('magic-link')}
-            getMaxSends={getMaxSends}
-            refreshRemaining={refreshRemaining}
-            getResetAt={getResetAt}
-            onRequestForgotPassword={() => handlePasswordResetRequest('otp')}
-            onRequestRecoveryEmail={() => handlePasswordResetRequest('recovery')}
-            onBack={goBack}
+            errors={errors}
+            touched={touched}
+            handleBlur={handleBlur}
             loginNotice={loginNotice}
+            onChoose={chooseMoreOption}
+            onBack={goBack}
+          />
+        )}
+
+        {/* ═══ ONE-TIME CODE REQUEST ═══ */}
+        {mode === 'login' && loginStep === 'code-request' && (
+          <LoginRequest
+            key="code-request"
+            method="code"
+            email={email}
+            errors={errors}
+            touched={touched}
+            handleBlur={handleBlur}
+            loginNotice={loginNotice}
+            cooldownRemaining={isInCooldown('login-otp') ? getCooldownRemaining('login-otp') : 0}
+            remaining={remainingSends('login-otp')}
+            resetsAt={getResetAt('login-otp')}
+            onSubmit={() => handleDirectLoginRequest('code')}
+            onBack={goBack}
+          />
+        )}
+
+        {/* ═══ MAGIC LINK REQUEST ═══ */}
+        {mode === 'login' && loginStep === 'magic-link-request' && (
+          <LoginRequest
+            key="magic-link-request"
+            method="magic-link"
+            email={email}
+            errors={errors}
+            touched={touched}
+            handleBlur={handleBlur}
+            loginNotice={loginNotice}
+            cooldownRemaining={isInCooldown('magic-link') ? getCooldownRemaining('magic-link') : 0}
+            remaining={remainingSends('magic-link')}
+            resetsAt={getResetAt('magic-link')}
+            onSubmit={() => handleDirectLoginRequest('magic-link')}
+            onBack={goBack}
+          />
+        )}
+
+        {/* ═══ RECOVERY EMAIL REQUEST ═══ */}
+        {mode === 'login' && loginStep === 'recovery-request' && (
+          <LoginRequest
+            key="recovery-request"
+            method="recovery"
+            email={email}
+            destinationEmail={loginProfile?.recoveryEmail}
+            errors={errors}
+            touched={touched}
+            handleBlur={handleBlur}
+            loginNotice={loginNotice}
+            cooldownRemaining={isInCooldown('recovery') ? getCooldownRemaining('recovery') : 0}
+            remaining={remainingSends('recovery')}
+            resetsAt={getResetAt('recovery')}
+            onSubmit={() => handlePasswordResetRequest('recovery')}
+            onBack={goBack}
           />
         )}
 
@@ -1291,15 +1411,15 @@ export const AuthCard: React.FC<AuthCardProps> = ({
 
         {/* ═══ LOGIN FORGOT PASSWORD ═══ */}
         {mode === 'login' && loginStep === 'forgot' && (
-          <LoginForgot
+            <LoginForgot
             key="login-forgot"
             email={email}
-            setEmail={setEmail}
+            onEmailChange={setEmail}
             errors={errors}
             touched={touched}
             handleBlur={handleBlur}
             isSubmitting={isSubmitting}
-            accountMissing={accountMissing}
+            cooldownRemaining={isInCooldown('otp') ? getCooldownRemaining('otp') : 0}
             onSubmit={handleForgotSubmit}
             onBack={goBack}
             loginNotice={loginNotice}

@@ -47,7 +47,7 @@ export const LoginRecovery: React.FC<LoginRecoveryProps> = ({
       : email;
 
   if (recoveryStage === 'password') {
-    const canSubmit = newPassword.length >= 8 && confirmPassword === newPassword && !isSubmitting;
+    const canSubmit = !validatePassword(newPassword).error && confirmPassword === newPassword && !isSubmitting;
     return (
       <div>
         <div className="otp-head">
@@ -104,12 +104,6 @@ export const LoginRecovery: React.FC<LoginRecoveryProps> = ({
             Save new password
           </PrimaryButton>
         </div>
-
-        <div className="more-ways">
-          <button type="button" className="more-ways-btn" onClick={onBack}>
-            Back
-          </button>
-        </div>
       </div>
     );
   }
@@ -128,6 +122,7 @@ export const LoginRecovery: React.FC<LoginRecoveryProps> = ({
         {/* Not a <form> — the verify is a button handler that takes the code,
            so the completion hands it the code that just filled the boxes. */}
         <OtpBoxes
+          clipboardAutofill={false}
           label="Reset code"
           value={recoveryCode}
           onChange={setRecoveryCode}
@@ -155,12 +150,6 @@ export const LoginRecovery: React.FC<LoginRecoveryProps> = ({
         >
           Verify &amp; Continue
         </PrimaryButton>
-      </div>
-
-      <div className="more-ways">
-        <button type="button" className="more-ways-btn" onClick={onBack}>
-          Back to sign in
-        </button>
       </div>
     </div>
   );

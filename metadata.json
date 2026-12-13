@@ -1,6 +1,0 @@
-{
-  "name": "Tirbeo Accounts",
-  "description": "Sign in and sign up for Tirbeo on the same Apple grouped palette, type and controls as tirbeo.com.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}

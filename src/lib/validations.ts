@@ -65,19 +65,18 @@ export const validateName = (name: string, field: string): string | undefined =>
   return undefined;
 };
 
-export const validateVerificationCode = (code: string): string | undefined => {
-  if (!code) return 'Verification code is required';
+function validateSixDigitCode(code: string, requiredMessage: string): string | undefined {
+  if (!code) return requiredMessage;
   if (code.length !== 6) return 'Code must be 6 digits';
   if (!/^\d{6}$/.test(code)) return 'Code must contain only numbers';
   return undefined;
-};
+}
 
-export const validateTwoFactorCode = (code: string): string | undefined => {
-  if (!code) return '2FA code is required';
-  if (code.length !== 6) return 'Code must be 6 digits';
-  if (!/^\d{6}$/.test(code)) return 'Code must contain only numbers';
-  return undefined;
-};
+export const validateVerificationCode = (code: string): string | undefined =>
+  validateSixDigitCode(code, 'Verification code is required');
+
+export const validateTwoFactorCode = (code: string): string | undefined =>
+  validateSixDigitCode(code, '2FA code is required');
 
 /** A backup code is sixteen hex characters in four groups — `a9cc-b08c-9939-bdaa`.
  *  The account service lowercases a code and drops its dashes before hashing it,
@@ -108,4 +107,14 @@ export const validateDob = (dob: string): string | undefined => {
 };
 
 export type SignupStep = 1 | 2 | 3 | 4;
-export type LoginStep = 'email' | 'otp' | '2fa' | 'recovery' | 'more-options' | 'forgot' | 'magic-sent';
+export type LoginStep =
+  | 'email'
+  | 'otp'
+  | '2fa'
+  | 'recovery'
+  | 'more-options'
+  | 'forgot'
+  | 'magic-sent'
+  | 'code-request'
+  | 'magic-link-request'
+  | 'recovery-request';

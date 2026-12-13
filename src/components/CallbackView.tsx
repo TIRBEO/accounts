@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { SfCheckmarkCircleFill, SfEnvelope, SfXmarkCircleFill } from '@tirbeo/design-tokens';
+import { SfCheckmarkCircleFill, SfEnvelope } from '@tirbeo/design-tokens';
 import { getCurrentUser, apiPost, verifyMagicLink } from '../lib/api';
 import { isAllowedRedirectTarget, unwrapHandoffTarget, DEFAULT_DASHBOARD_URL } from '../lib/redirect';
 import { haptic } from '../lib/haptics';
@@ -11,8 +11,8 @@ import { AuthShell, PrimaryButton, SecondaryButton, Spinner } from './ui/ig-ui';
 
 const PROVIDER_LABELS: Record<string, string> = { github: 'GitHub', google: 'Google', discord: 'Discord' };
 const PROVIDER_ICONS: Record<string, React.ReactNode> = {
-  github: <GitHubIcon className="size-[22px] text-fg" />,
-  google: <GoogleIcon className="size-[22px]" />,
+  github: <GitHubIcon className="size-5.5 text-fg" />,
+  google: <GoogleIcon className="size-5.5" />,
   discord: <DiscordIcon className="h-5 w-5 text-[#5865F2]" />,
 };
 
@@ -67,7 +67,12 @@ export const CallbackView: React.FC<CallbackViewProps> = ({ onToast }) => {
           void announceSignIn();
           setTimeout(() => { window.location.href = redirectTo; }, 900);
         } else {
-          if (res.error && res.error.includes('already been used') && verifiedMagicTokens.size === 1) {
+          // Spent (single-use) is not the end if a session already exists:
+          // a mail scanner or a StrictMode second mount can open the link
+          // first and burn it, while the real browser still holds a live
+          // session cookie. Ask the API who is signed in before showing the
+          // expired screen — only a true no-session spent link errors here.
+          if (res.error && (res.error.includes('already') || res.code === 'magic_link_spent')) {
             getCurrentUser().then((s) => {
               if (s.ok && s.data) { setMagicStatus('success'); setTimeout(() => { window.location.href = redirectTo; }, 900); }
               else { const msg = res.error || 'This magic link is invalid, expired, or already used.'; setMagicStatus('error'); setMagicError(msg); onToast?.(msg, 'error'); haptic('error'); }
@@ -120,7 +125,7 @@ export const CallbackView: React.FC<CallbackViewProps> = ({ onToast }) => {
     setError(''); setMerging(true);
     const result = mergeMode === 'transfer' ? await apiPost<{ ok: boolean }>('/api/integrations/merge', { merge_token: mergeToken, action: 'merge' }) : await apiPost<{ ok: boolean; redirect_to: string }>('/api/auth/oauth/merge', { token: mergeToken });
     if (!result.ok) { const msg = result.error || 'Could not complete the merge. Please sign in again.'; setError(msg); onToast?.(msg, 'error'); setMerging(false); return; }
-    window.location.href = mergeMode === 'transfer' ? `${DEFAULT_DASHBOARD_URL}/settings/connected-apps?connected=${provider}` : sanitizeTarget((result.data as { redirect_to?: string })?.redirect_to || DEFAULT_DASHBOARD_URL);
+    window.location.href = mergeMode === 'transfer' ? `${DEFAULT_DASHBOARD_URL}/settings/connected-apps?connected=${encodeURIComponent(provider)}` : sanitizeTarget((result.data as { redirect_to?: string })?.redirect_to || DEFAULT_DASHBOARD_URL);
   };
   const handleMergeCancel = () => { window.location.href = mergeMode === 'transfer' ? `${DEFAULT_DASHBOARD_URL}/settings/connected-apps` : '/'; };
 
@@ -131,8 +136,8 @@ export const CallbackView: React.FC<CallbackViewProps> = ({ onToast }) => {
       <AuthShell wide>
         <div className={cardCls}>
           {magicStatus === 'verifying' || checking ? (
-            <div className="flex flex-col items-center gap-4 py-4 text-center">
-              <div className="grid size-20 place-items-center rounded-2xl border border-border bg-card">
+            <div className="flex flex-col items-center gap-5 py-8 text-center">
+              <div className="grid size-16 place-items-center rounded-2xl border border-border bg-card">
                 <SfEnvelope scale={1.7} className="text-text-2" />
               </div>
               <div>
@@ -144,8 +149,8 @@ export const CallbackView: React.FC<CallbackViewProps> = ({ onToast }) => {
               </span>
             </div>
           ) : magicStatus === 'success' ? (
-            <div className="flex flex-col items-center gap-3 py-3 text-center">
-              <div className="grid size-20 place-items-center rounded-2xl border border-border bg-card">
+            <div className="flex flex-col items-center gap-5 py-8 text-center">
+              <div className="grid size-16 place-items-center rounded-2xl border border-border bg-card">
                 <SfCheckmarkCircleFill scale={1.7} className="text-success" />
               </div>
               <div>
@@ -155,17 +160,18 @@ export const CallbackView: React.FC<CallbackViewProps> = ({ onToast }) => {
               <p className="text-callout text-text-4">Redirecting to {redirectTo.replace(/^https?:\/\//,'').slice(0,32)}…</p>
             </div>
           ) : (
-            <div className="flex flex-col items-center gap-3 py-3 text-center">
-              <div className="grid size-20 place-items-center rounded-2xl border border-border bg-card">
+            <div className="flex flex-col items-center gap-5 py-8 text-center">
+              <div className="grid size-16 place-items-center rounded-2xl border border-border" style={{ background: 'color-mix(in srgb, var(--danger) 10%, transparent)' }}>
                 <SfEnvelope scale={1.7} className="text-danger" />
               </div>
               <div>
                 <h1 className="tb-heading">Link expired or already used</h1>
-                <p className="tb-sub mt-2 ">{magicError || 'This magic link is invalid or already used. Each link works once only.'}</p>
+                <p className="tb-sub mx-auto mt-2 max-w-md">{magicError || 'This magic link is invalid or already used. Each link works once only.'}</p>
+                <p className="tb-sub mt-1.5">Requesting a new link is safe — any older links stop working.</p>
               </div>
-              <div className="mt-2 flex w-full flex-col gap-3">
-                <PrimaryButton type="button" onClick={() => { window.location.href = '/'; }}>Back to login</PrimaryButton>
-                <SecondaryButton type="button" onClick={() => { window.location.href = `/login?email=${encodeURIComponent(getParam('email')||'')}`; }}>Request a new link</SecondaryButton>
+              <div className="mx-auto mt-2 flex w-full max-w-md flex-col gap-3">
+                <PrimaryButton type="button" onClick={() => { window.location.href = `/login/magic-link?email=${encodeURIComponent(getParam('email')||'')}`; }}>Request a new link</PrimaryButton>
+                <SecondaryButton type="button" onClick={() => { window.location.href = '/login'; }}>Back to login</SecondaryButton>
               </div>
             </div>
           )}
@@ -178,12 +184,15 @@ export const CallbackView: React.FC<CallbackViewProps> = ({ onToast }) => {
     <AuthShell wide>
       <div className={cardCls}>
         {denied ? (
-          <div role="alert" className="flex flex-col items-center gap-3 py-6 text-center">
-            <div className="grid size-20 place-items-center rounded-2xl border border-border bg-card">
-              <SfXmarkCircleFill scale={1.7} className="text-danger" />
+          <div role="alert" className="flex flex-col items-stretch gap-5 py-8 text-center">
+            <div>
+              <h1 className="tb-heading">Not allowed</h1>
+              <p className="tb-sub mt-1.5">{denied}</p>
             </div>
-            <h1 className="tb-heading">Not allowed</h1>
-            <p className="tb-sub mt-1.5 max-w-[360px] ">{denied}</p>
+            <div className="mx-auto mt-2 flex w-full max-w-md flex-col gap-3">
+              <PrimaryButton type="button" onClick={() => { window.location.href = '/login'; }}>Back to login</PrimaryButton>
+              <SecondaryButton type="button" onClick={() => { window.location.reload(); }}>Try again</SecondaryButton>
+            </div>
           </div>
         ) : isMerge ? (
           <>
@@ -192,7 +201,7 @@ export const CallbackView: React.FC<CallbackViewProps> = ({ onToast }) => {
                 {PROVIDER_ICONS[provider] || <SfCheckmarkCircleFill scale={1.35} className="text-text-2" />}
               </div>
               <h1 className="tb-heading">{mergeMode === 'transfer' ? `Transfer ${providerLabel} here?` : `Merge ${providerLabel} account?`}</h1>
-              <p className="mt-2 max-w-[320px] text-callout text-text-3">
+              <p className="mt-2 max-w-xs text-callout text-text-3">
                 {mergeMode === 'transfer' ? `This ${providerLabel} account is linked to another account. Transfer moves sign-in to your current account.` : `An existing account shares this email. Merging links ${providerLabel} sign-in to it.`}
               </p>
             </div>

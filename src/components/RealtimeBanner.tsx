@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { SymbolAnnouncements } from '@tirbeo/design-tokens';
-import { subscribe, type RealtimeChannel } from '../lib/realtime';
+import { subscribe } from '../lib/realtime';
 
 /**
  * Live announcements banner for the auth screens.
