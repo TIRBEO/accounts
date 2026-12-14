@@ -33,7 +33,6 @@ export const SignupStep3: React.FC<SignupStep3Props> = ({
       </p>
 
       <OtpBoxes
-          clipboardAutofill={false}
         label="Verification code"
         value={verificationCode}
         onChange={setVerificationCode}

@@ -27,6 +27,37 @@ export const validateEmail = (email: string): string | undefined => {
   return undefined;
 };
 
+/* Signup is open to Tirbeo's own domains plus major email providers. Keep this
+   list in step with apps/api/features/auth/signup-email.ts: the API is the
+   authority, and this copy is only here so the field can say "that provider
+   isn't allowed" while the address is being typed instead of at the final
+   submit. */
+const ALLOWED_SIGNUP_EMAIL_DOMAINS = new Set([
+  'tirbeo.com', 'tirbeo.app',
+  'gmail.com', 'googlemail.com',
+  'outlook.com', 'hotmail.com', 'live.com', 'msn.com', 'office.com',
+  'yahoo.com', 'ymail.com', 'rocketmail.com', 'yahoo.co.in',
+  'icloud.com', 'me.com', 'mac.com',
+  'aol.com', 'proton.me', 'protonmail.com', 'pm.me',
+  'zoho.com', 'gmx.com', 'mail.com', 'yandex.com', 'yandex.ru',
+  'fastmail.com', 'hey.com',
+]);
+
+export const SIGNUP_EMAIL_DOMAIN_ERROR =
+  'Please use your @tirbeo.com address or a major email provider (Gmail, Outlook, Yahoo, iCloud, Proton, etc.).';
+
+export const signupEmailDomain = (email: string): string =>
+  email.toLowerCase().trim().split('@')[1] || '';
+
+export const isSignupEmailDomainAllowed = (email: string): boolean =>
+  ALLOWED_SIGNUP_EMAIL_DOMAINS.has(signupEmailDomain(email));
+
+/** Undefined for an empty value: "required" belongs to validateEmail. */
+export const validateSignupEmailDomain = (email: string): string | undefined => {
+  if (!email.trim()) return undefined;
+  return isSignupEmailDomainAllowed(email) ? undefined : SIGNUP_EMAIL_DOMAIN_ERROR;
+};
+
 export const validatePassword = (password: string): { error?: string; strength: number } => {
   if (!password) return { error: 'Password is required', strength: 0 };
   if (password.length < 8) return { error: 'Password must be at least 8 characters', strength: 1 };

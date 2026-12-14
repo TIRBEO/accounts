@@ -17,6 +17,8 @@ import {
   formatBackupCode,
   validateBackupCode,
   validateDob,
+  validateSignupEmailDomain,
+  isSignupEmailDomainAllowed,
 } from "./validations";
 
 describe("validateEmail", () => {
@@ -92,6 +94,23 @@ describe("backup codes", () => {
     expect(validateBackupCode("A9CC-B08C-9939-BDAA")).toBeUndefined();
   });
   it("refuses a short code", () => expect(validateBackupCode("abcd")).toMatch(/16 characters/i));
+});
+
+describe("signup email provider", () => {
+  it("accepts Tirbeo's own domains and major providers", () => {
+    for (const email of ["ada@tirbeo.com", "ada@tirbeo.app", "ada@gmail.com", "ada@proton.me", "ada@icloud.com"]) {
+      expect(validateSignupEmailDomain(email)).toBeUndefined();
+    }
+  });
+
+  it("refuses a domain the API would reject at the final submit", () => {
+    expect(validateSignupEmailDomain("ada@example.com")).toMatch(/major email provider/i);
+    expect(isSignupEmailDomainAllowed("ADA@EXAMPLE.COM")).toBe(false);
+  });
+
+  it("leaves an empty value to validateEmail", () => {
+    expect(validateSignupEmailDomain("   ")).toBeUndefined();
+  });
 });
 
 describe("validateDob", () => {

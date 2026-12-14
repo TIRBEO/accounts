@@ -164,6 +164,13 @@ export function requestedHandoff(): string | null {
       // A target that points back at this very handoff screen would re-enter
       // the flow instead of finishing it — drop it and keep looking.
       if (clean === window.location.origin + window.location.pathname) continue;
+      // This app owns no signed-in screen: a target on its own origin can only
+      // be another login/callback page, so following it is a loop.
+      try {
+        if (new URL(clean).origin === window.location.origin) continue;
+      } catch {
+        continue;
+      }
       if (isMarketingHome(clean)) continue;
       if (isAllowedRedirectTarget(clean)) return clean;
       continue;
@@ -190,7 +197,17 @@ export function getRedirectTarget(): string {
   // who clicked "Log in" there must land on the dashboard, not bounce back to
   // the landing page they came from.
   const referrer = document.referrer;
-  if (referrer && !isMarketingApex(referrer) && isAllowedRedirectTarget(referrer)) return referrer;
+  // A referrer from this app is one of its own handoff screens (login,
+  // callback, magic link) — never a destination. Sending the visitor there
+  // re-enters the flow they just finished.
+  const fromThisApp = (() => {
+    try {
+      return new URL(referrer).origin === window.location.origin;
+    } catch {
+      return true;
+    }
+  })();
+  if (referrer && !fromThisApp && !isMarketingApex(referrer) && isAllowedRedirectTarget(referrer)) return referrer;
 
   return DEFAULT_DASHBOARD_URL;
 }

@@ -306,6 +306,8 @@ function readableError<T>(result: ApiResult<T>, fallback: string): string {
 
 export interface EmailExistsData {
   exists: boolean;
+  /** Present only when the caller asked the signup question. */
+  signupDomainAllowed?: boolean;
   hasPassword: boolean;
   photoUrl?: string | null;
   name?: string | null;
@@ -318,14 +320,23 @@ export interface EmailExistsData {
 /** Check whether an email is already registered (API-backed). — 30s TTL + in-flight dedupe to cut 5s duplicate POSTs */
 const emailExistsFrontCache = new Map<string, { result: ApiResult<EmailExistsData>; exp: number }>();
 const emailExistsInFlight = new Map<string, Promise<ApiResult<EmailExistsData>>>();
-export async function checkEmailExists(email: string): Promise<ApiResult<EmailExistsData>> {
-  const key = email.toLowerCase().trim();
+export async function checkEmailExists(
+  email: string,
+  opts?: { forSignup?: boolean },
+): Promise<ApiResult<EmailExistsData>> {
+  /* Signup and login cache different answers: the signup call also asks
+     whether the provider is allowed, and a login result must not be reused
+     for that question. */
+  const key = `${opts?.forSignup ? 'signup:' : ''}${email.toLowerCase().trim()}`;
   const now = Date.now();
   const cached = emailExistsFrontCache.get(key);
   if (cached && cached.exp > now) return cached.result;
   const inflight = emailExistsInFlight.get(key);
   if (inflight) return inflight;
-  const p = apiPost<EmailExistsData>('/api/auth/email-exists', { email }).then((res) => {
+  const p = apiPost<EmailExistsData>('/api/auth/email-exists', {
+    email,
+    ...(opts?.forSignup ? { forSignup: true } : {}),
+  }).then((res) => {
     // cache success only (avoid caching 5xx)
     if (res.ok) emailExistsFrontCache.set(key, { result: res, exp: now + 30_000 });
     emailExistsInFlight.delete(key);

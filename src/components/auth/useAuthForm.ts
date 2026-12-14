@@ -1,9 +1,10 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { checkEmailExists, checkUsernameExists, requestSignupOtp, getRemainingLimits, API_BASE_URL } from '../../lib/api';
 import { trackError, trackEvent, emailDomain } from '../../lib/telemetry';
-import { validateEmail, validateName, validateUsername, validatePassword, validateConfirmPassword, validateVerificationCode, validateTwoFactorCode, validateBackupCode, validateDob } from '../../lib/validations';
+import { validateEmail, validateName, validateUsername, validatePassword, validateConfirmPassword, validateVerificationCode, validateTwoFactorCode, validateBackupCode, validateDob, validateSignupEmailDomain, SIGNUP_EMAIL_DOMAIN_ERROR } from '../../lib/validations';
 import type { FormErrors, SignupStep, LoginStep } from '../../lib/validations';
 import type { ToastType } from '../../lib/toast';
+import { rememberAuthEmail } from '../../lib/auth-email-cache';
 
 /* How long a send locks its own button for, when the server gives no deadline.
    Shared with the magic-link sent page so both count down from one number. */
@@ -407,7 +408,7 @@ export function useAuthForm(onShowToast: (msg: string, type: ToastType) => void)
   const [usernameSuggestions, setUsernameSuggestions] = useState<string[]>([]);
 
   // ─── Signup email availability state ───
-  const [emailCheckStatus, setEmailCheckStatus] = useState<'idle' | 'checking' | 'available' | 'taken' | 'error'>('idle');
+  const [emailCheckStatus, setEmailCheckStatus] = useState<'idle' | 'checking' | 'available' | 'taken' | 'blocked' | 'error'>('idle');
   const signupAvailabilityRequestRef = useRef(0);
 
   // ─── SEND OTP WHEN ENTERING STEP 3 (with rate limit guard) ───
@@ -438,6 +439,16 @@ export function useAuthForm(onShowToast: (msg: string, type: ToastType) => void)
             // neither, the button falls back to the local 30s lock.
             startCooldown('signup-otp', resetsAt);
             onShowToast(result.error || 'Please wait before requesting another code', 'error');
+          } else if (result.status === 400 && /major email provider/i.test(result.error || '')) {
+            /* The server refused the provider before sending. Put the person
+               back on the field that owns the rule and show it inline, rather
+               than leaving them on a code screen with a generic toast. */
+            otpAutoSentRef.current = '';
+            setSignupStep(1);
+            setErrors({ email: result.error });
+            setTouched({ email: true });
+            setEmailCheckStatus('blocked');
+            onShowToast(result.error || SIGNUP_EMAIL_DOMAIN_ERROR, 'error');
           } else {
             onShowToast(result.status === 409 ? 'An account with this email already exists' : 'Error sending verification code', 'error');
           }
@@ -571,6 +582,8 @@ export function useAuthForm(onShowToast: (msg: string, type: ToastType) => void)
      * 409 for a real duplicate whatever the pre-check managed to say.
      */
     emailError?: string;
+    /** The address is well-formed but its provider is not open to signup. */
+    emailDomainError?: string;
     usernameError?: string;
   }> => {
     const requestId = ++signupAvailabilityRequestRef.current;
@@ -584,13 +597,31 @@ export function useAuthForm(onShowToast: (msg: string, type: ToastType) => void)
       return { emailAvailable: false, usernameAvailable: false, emailTaken: false, usernameTaken: false, emailError, usernameError };
     }
 
+    /* The provider rule is checked beside the field, before a code is sent.
+       This is the same rule the API applies at signup, so a throwaway address
+       no longer looks fine through three steps and then fails at the end. */
+    const emailDomainError = validateSignupEmailDomain(nextEmail);
+    if (emailDomainError) {
+      setEmailCheckStatus('blocked');
+      setUsernameStatus('idle');
+      setUsernameMessage('');
+      return {
+        emailAvailable: false,
+        usernameAvailable: false,
+        emailTaken: false,
+        usernameTaken: false,
+        emailError: emailDomainError,
+        emailDomainError,
+      };
+    }
+
     setEmailCheckStatus('checking');
     setUsernameStatus('checking');
     setUsernameMessage('Checking availability…');
 
     try {
       const [emailResult, usernameResult] = await Promise.all([
-        checkEmailExists(nextEmail),
+        checkEmailExists(nextEmail, { forSignup: true }),
         checkUsernameExists(nextUsername),
       ]);
 
@@ -599,11 +630,15 @@ export function useAuthForm(onShowToast: (msg: string, type: ToastType) => void)
       }
 
       const emailTaken = Boolean(emailResult.data?.exists);
+      const providerBlocked = emailResult.ok && emailResult.data?.signupDomainAllowed === false;
+      const providerError = providerBlocked ? SIGNUP_EMAIL_DOMAIN_ERROR : undefined;
       const usernameTaken = Boolean(usernameResult.data?.exists || usernameResult.data?.reserved);
-      const emailAvailable = emailResult.ok && !emailTaken;
+      const emailAvailable = emailResult.ok && !emailTaken && !providerBlocked;
       const usernameAvailable = usernameResult.ok && Boolean(usernameResult.data?.valid) && !usernameTaken;
 
-      setEmailCheckStatus(emailResult.ok ? (emailTaken ? 'taken' : 'available') : 'error');
+      setEmailCheckStatus(
+        providerBlocked ? 'blocked' : emailResult.ok ? (emailTaken ? 'taken' : 'available') : 'error',
+      );
       if (usernameResult.ok && usernameResult.data?.reserved) {
         setUsernameStatus('taken');
         setUsernameMessage('This username is reserved');
@@ -627,7 +662,8 @@ export function useAuthForm(onShowToast: (msg: string, type: ToastType) => void)
         usernameAvailable,
         emailTaken: emailResult.ok && emailTaken,
         usernameTaken: usernameResult.ok && usernameTaken,
-        emailError: emailResult.ok && emailTaken ? 'An account with this email already exists' : undefined,
+        emailError: providerError || (emailResult.ok && emailTaken ? 'An account with this email already exists' : undefined),
+        emailDomainError: providerError,
         usernameError: !usernameResult.ok
           ? undefined
           : usernameResult.data?.reserved
@@ -683,7 +719,9 @@ export function useAuthForm(onShowToast: (msg: string, type: ToastType) => void)
         error = validateName(value, 'Last name');
         break;
       case 'email':
-        error = validateEmail(value);
+        /* On signup the provider rule belongs to this field, not to the last
+           step: an unknown domain is refused while the address is on screen. */
+        error = validateEmail(value) || (mode === 'signup' ? validateSignupEmailDomain(value) : undefined);
         break;
       case 'username':
         error = validateUsername(value);
@@ -727,8 +765,11 @@ export function useAuthForm(onShowToast: (msg: string, type: ToastType) => void)
   const handleBlur = (field: string) => {
     try {
       setTouched(prev => ({ ...prev, [field]: true }));
-      const value = getFieldValue(field);
+      const raw = getFieldValue(field);
+      const value = field === 'email' ? raw.trim() : raw;
       if (!value) return;
+      if (field === 'email' && value !== raw) setEmail(value);
+      if (field === 'email' && !validateEmail(value)) rememberAuthEmail(value);
       validateField(field, value);
       if (mode === 'signup' && signupStep === 1 && (field === 'email' || field === 'username')) {
         const nextEmail = field === 'email' ? value : email;
@@ -768,7 +809,7 @@ export function useAuthForm(onShowToast: (msg: string, type: ToastType) => void)
     if (step === 1) {
       const firstNameError = firstName.trim() ? validateName(firstName, 'First name') : 'First name is required';
       const lastNameError = lastName.trim() ? validateName(lastName, 'Last name') : 'Last name is required';
-      const emailError = validateEmail(email);
+      const emailError = validateEmail(email) || validateSignupEmailDomain(email);
       const usernameError = validateUsername(username);
       if (firstNameError) { newErrors.firstName = firstNameError; isValid = false; }
       if (lastNameError) { newErrors.lastName = lastNameError; isValid = false; }
@@ -782,6 +823,10 @@ export function useAuthForm(onShowToast: (msg: string, type: ToastType) => void)
         // comes from signup — which the UNIQUE columns back up.
         if (availability.emailTaken || availability.emailError) {
           newErrors.email = availability.emailError || 'An account with this email already exists';
+          isValid = false;
+        }
+        if (availability.emailDomainError) {
+          newErrors.email = availability.emailDomainError;
           isValid = false;
         }
         if (availability.usernameTaken || availability.usernameError) {

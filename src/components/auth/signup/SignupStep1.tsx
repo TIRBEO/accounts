@@ -19,7 +19,7 @@ export const SignupStep1: React.FC<{
   usernameStatus: 'idle' | 'checking' | 'available' | 'taken' | 'error';
   usernameMessage: string;
   usernameSuggestions: string[];
-  emailCheckStatus: 'idle' | 'checking' | 'available' | 'taken' | 'error';
+  emailCheckStatus: 'idle' | 'checking' | 'available' | 'taken' | 'blocked' | 'error';
   isSubmitting: boolean;
   step1Complete: boolean;
   onSubmit: (e: React.FormEvent) => void;
@@ -39,6 +39,8 @@ export const SignupStep1: React.FC<{
   if (!showEmailError) {
     if (emailCheckStatus === 'taken') {
       emailHint = <span className="field-note-danger">An account with this email already exists</span>;
+    } else if (emailCheckStatus === 'blocked') {
+      emailHint = <span className="field-note-danger">Use a Gmail, Outlook, Yahoo, iCloud, Proton or @tirbeo.com address.</span>;
     } else if (emailCheckStatus === 'checking') {
       emailHint = 'Checking availability…';
     } else if (emailCheckStatus === 'error') {

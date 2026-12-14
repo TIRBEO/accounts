@@ -35,7 +35,8 @@ import {
   checkEmailExists,
 } from '../../lib/api';
 import type { BlockInfo } from '../../lib/api';
-import { validatePassword, validateEmail, validateUsername, validateDob } from '../../lib/validations';
+import { validatePassword, validateEmail, validateUsername, validateDob, SIGNUP_EMAIL_DOMAIN_ERROR } from '../../lib/validations';
+import { rememberAuthEmail, readAuthEmail } from '../../lib/auth-email-cache';
 import { captureException } from '../../lib/sentry';
 import { trackEvent, trackError, emailDomain } from '../../lib/telemetry';
 import { PasskeyError, authenticatePasskey } from '../../lib/passkeys';
@@ -139,7 +140,7 @@ export const AuthCard: React.FC<AuthCardProps> = ({
       touched, setTouched,
       validateField, handleBlur, validateStep,
       usernameStatus, usernameMessage, usernameSuggestions,
-      emailCheckStatus,
+      emailCheckStatus, setEmailCheckStatus,
     } = form;
 
   /* Inline error/success line for the login screens — replaces toasts. */
@@ -168,7 +169,13 @@ export const AuthCard: React.FC<AuthCardProps> = ({
     const token = params.get('token');
     const error = params.get('error');
     const seededEmail = params.get('email');
-    if (!token && !error && !seededEmail) return;
+    if (!token && !error && !seededEmail) {
+      /* Only the address survives a reload. Passwords and codes stay in this
+         component's state and go when the screen does. */
+      const remembered = readAuthEmail();
+      if (remembered) setEmail(remembered);
+      return;
+    }
     if (error === 'magic_link_invalid') {
       notice('That sign-in link is invalid or has expired — request a new one.');
     } else if (error) {
@@ -318,7 +325,7 @@ export const AuthCard: React.FC<AuthCardProps> = ({
         setIsSubmitting(false);
       } else if (signupStep === 4) {
         const result = await signup({
-          email,
+          email: email.trim(),
           password,
           firstName,
           lastName,
@@ -335,6 +342,20 @@ export const AuthCard: React.FC<AuthCardProps> = ({
             trackEvent('auth.signup_failed', { metadata: { reason: 'captcha_required' } });
             setIsSubmitting(false);
             onShowToast('Please complete the security check, then try again.', 'error');
+            return;
+          }
+          /* The provider rule is checked at step 1 now, but the server remains
+             the authority. If it still refuses, return to the field rather
+             than leaving a toast as the only trace. */
+          if (result.status === 400 && /major email provider/i.test(result.error || '')) {
+            setSignupStep(1 as SignupStep);
+            setErrors({ email: result.error });
+            setTouched({ email: true });
+            setEmailCheckStatus('blocked');
+            trackEvent('auth.signup_failed', { metadata: { reason: 'email_provider', status: 400 } });
+            onShowToast(result.error || SIGNUP_EMAIL_DOMAIN_ERROR, 'error');
+            haptic('error');
+            setIsSubmitting(false);
             return;
           }
           const flags = result.data as { usernameTaken?: boolean } | null;
@@ -393,6 +414,12 @@ export const AuthCard: React.FC<AuthCardProps> = ({
         haptic('success');
         onShowToast('Account created — please log in', 'success');
         setIsSubmitting(false);
+        /* Keep the address for the login form; drop the password and the spent
+           code from memory. Nothing secret is written to storage. */
+        rememberAuthEmail(email);
+        setPassword('');
+        setConfirmPassword('');
+        setVerificationCode('');
         await signOut().catch(() => {});
         // Preserve the email so the login form can pre-fill it.
         // Switch to /login route so refresh stays on login and the
@@ -530,6 +557,7 @@ export const AuthCard: React.FC<AuthCardProps> = ({
         setTouched({ email: true });
         return;
       }
+      rememberAuthEmail(email);
     } else if (loginStep === 'otp') {
       if (validateField('loginOtpCode', loginOtpCode)) {
         setTouched({ loginOtpCode: true });
@@ -906,6 +934,12 @@ export const AuthCard: React.FC<AuthCardProps> = ({
           : (result.error || 'Please wait before resending'),
         'error',
       );
+    } else if (result.status === 400 && /major email provider/i.test(result.error || '')) {
+      setSignupStep(1 as SignupStep);
+      setErrors({ email: result.error });
+      setTouched({ email: true });
+      setEmailCheckStatus('blocked');
+      onShowToast(result.error || SIGNUP_EMAIL_DOMAIN_ERROR, 'error');
     } else {
       onShowToast(result.error || 'Error sending verification code', 'error');
     }
