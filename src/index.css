@@ -2438,110 +2438,110 @@
    Toast
    ═══════════════════════════════════════════════════════════════════════ */
 
- .tb-toast {
+/* Toast — the Tirbeo plate: frosted, hairline-edged, text first. Tone lives
+   in the border only; the sole glyph is the dismiss cross. The viewport owns
+   the fixed bottom-center placement so several pills can stack. */
+.tb-toast {
   width: fit-content;
   max-width: min(440px, calc(100vw - 32px));
   display: flex;
-  align-items: center;
-  gap: 11px;
-  padding: 12px 16px 12px 12px;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 13px 10px 13px 18px;
   border: 1px solid var(--border);
-  border-radius: var(--radius-lg, 14px);
+  border-radius: var(--radius-xl, 17px);
   background: var(--card);
-  box-shadow: var(--shadow-pop);
-  font-size: var(--text-subhead);
-  line-height: 1.25rem;
-  font-weight: 500;
-  letter-spacing: -0.01em;
+  background: color-mix(in srgb, var(--card) 92%, transparent);
+  box-shadow:
+    0 1px 0 0 color-mix(in srgb, #fff 7%, transparent) inset,
+    0 18px 44px -22px color-mix(in srgb, #000 58%, transparent),
+    0 2px 10px -5px color-mix(in srgb, #000 34%, transparent);
   color: var(--fg);
+  font-family: var(--stack-sans);
+  font-size: var(--text-subhead);
+  line-height: 1.45;
+  font-weight: 500;
+  letter-spacing: -0.012em;
+  text-wrap: pretty;
+  -webkit-backdrop-filter: blur(22px) saturate(1.35);
+  backdrop-filter: blur(22px) saturate(1.35);
   will-change: transform, opacity;
-  animation: toast-in 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: toast-in 300ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-.tb-toast > span:first-child {
-  display: grid;
-  place-items: center;
-  width: 26px;
-  height: 26px;
-  flex: none;
-  border-radius: 999px;
-  background: var(--surface-2);
-  color: var(--text-2);
-}
-
-.tb-toast > span:first-child svg {
-  width: 16px;
-  height: 16px;
+.tb-toast-copy {
+  min-width: 0;
+  flex: 1 1 auto;
+  padding-top: 1px;
 }
 
 .tb-toast-close {
   display: grid;
   place-items: center;
-  width: 24px;
-  height: 24px;
+  width: 30px;
+  height: 30px;
   flex: none;
-  margin-left: 2px;
+  margin: -3px -1px 0 0;
   border: 0;
   border-radius: 999px;
   background: transparent;
-  color: var(--text-3);
+  color: var(--text-4);
   cursor: pointer;
-  transition: background-color 150ms ease, color 150ms ease;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease,
+    transform 160ms ease;
 }
 
 .tb-toast-close:hover {
-  background: var(--surface-2);
+  background: color-mix(in srgb, var(--fg) 8%, transparent);
   color: var(--fg);
 }
 
+.tb-toast-close:active {
+  transform: scale(0.94);
+}
+
 .tb-toast-close svg {
-  width: 12px;
-  height: 12px;
+  width: 13px;
+  height: 13px;
+}
+
+.tb-toast--success {
+  border-color: color-mix(in srgb, var(--success) 32%, var(--border));
+}
+
+.tb-toast--error {
+  border-color: color-mix(in srgb, var(--danger) 38%, var(--border));
+}
+
+.tb-toast--info {
+  border-color: color-mix(in srgb, var(--accent) 30%, var(--border));
 }
 
 .tb-toast.is-leaving {
-  animation: toast-out 220ms cubic-bezier(0.32, 0, 0.67, 0) both;
+  animation: toast-out 180ms cubic-bezier(0.32, 0, 0.67, 0) both;
 }
 
 @keyframes toast-in {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(10px) scale(0.982);
   }
 }
 
 @keyframes toast-out {
-  from {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-
   to {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(6px) scale(0.985);
   }
 }
 
-.tb-toast--success {
-  border-color: var(--border);
-}
-
-.tb-toast--success > span:first-child {
-  background: var(--surface-2);
-  color: var(--text-2);
-}
-
-.tb-toast--error {
-  border-color: color-mix(in srgb, var(--danger) 45%, transparent);
-}
-
-.tb-toast--error > span:first-child {
-  background: color-mix(in srgb, var(--danger) 16%, transparent);
-  color: var(--danger-text);
-}
-
-.tb-toast--info > span:first-child {
-  color: var(--accent);
+@media (prefers-reduced-motion: reduce) {
+  .tb-toast,
+  .tb-toast.is-leaving {
+    animation-duration: 1ms;
+  }
 }
 
 /* ── Live announcement ──────────────────────────────────────────────────

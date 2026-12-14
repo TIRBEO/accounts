@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback, type ReactNode, lazy, Suspense } from 'react';
-import { SfCheckmarkCircleFill, SfExclamationmarkCircleFill, SfInfoCircle, SfXmark } from '@tirbeo/design-tokens';
+import { SfXmark } from '@tirbeo/design-tokens';
 
 const AuthCard = lazy(() => import('./components/auth/AuthCard').then((m) => ({ default: m.AuthCard })));
 import { SessionGate } from './components/auth/SessionGate';
@@ -60,8 +60,6 @@ async function attachLinkToken(showToast: (msg: string, type: ToastType) => void
 
 /** StrictMode mounts effects twice; a magic-link token is spent on the first pass. */
 let magicRan = false;
-
-const TOAST_ICON: Record<ToastType, ReactNode> = { success: <SfCheckmarkCircleFill />, error: <SfExclamationmarkCircleFill />, info: <SfInfoCircle /> };
 
 /**
  * Tirbeo Accounts — the tirbeo.com shell: sticky wordmark header, one centred
@@ -238,7 +236,7 @@ export default function App() {
     >
       {toast && (
         <div key={toast.msg} role="status" className={`tb-toast tb-toast--${toast.type}`}>
-          <span aria-hidden="true">{TOAST_ICON[toast.type]}</span><span>{toast.msg}</span>
+          <span className="tb-toast-copy">{toast.msg}</span>
           <button type="button" aria-label="Dismiss notification" className="tb-toast-close" onClick={() => setToast(null)}>
             <SfXmark />
           </button>
