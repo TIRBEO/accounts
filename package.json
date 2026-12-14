@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite --port=3002 --host=0.0.0.0",
     "build": "vite build",
+    "sync:tokens": "node scripts/sync-design-tokens.mjs",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
@@ -23,7 +24,7 @@
     "react-dom": "^19.0.1",
     "react-easy-crop": "^6.2.3",
     "vite": "^6.2.3",
-    "@tirbeo/design-tokens": "file:../../packages/design-tokens"
+    "@tirbeo/design-tokens": "file:vendor/design-tokens"
   },
   "devDependencies": {
     "@axe-core/react": "^4.13.0",
